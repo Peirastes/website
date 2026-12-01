@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Push-Back Lab — PSE-II</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Inter:wght@300;400;500;600;700&family=Orbitron:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" onload="window._katexReady=true;window.renderEq&&window.renderEq()"></script>
+<style>
+/* Shell, chrome, rail, slider and readout vocabulary from the canon (capacitor_lab.html = clone parent; sliders from optics-lab). */
+:root{
+  --gold:#ffae20;--gold-soft:rgba(255,174,32,.72);--gold-faint:rgba(255,174,32,.28);--gold-glow:rgba(255,174,32,.45);
+  --cyan:#7dd6ff;--cyan-soft:rgba(125,214,255,.65);--cyan-faint:rgba(125,214,255,.22);--cyan-glow:rgba(125,214,255,.30);
+  --red:#e05040;--void:#06080c;
+  --glass-bg:rgba(10,14,22,.42);--glass-border:rgba(255,255,255,.10);--glass-blur:blur(22px) saturate(1.4);
+  --glass-shadow:0 10px 28px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.06);
+  --card-bg:rgba(6,10,18,.55);--card-border:rgba(255,255,255,.07);
+  --text:#e8e8e8;--text-dim:#8a8a8a;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{background:radial-gradient(ellipse at 45% 40%,#0a0e16 0%,#06080c 55%,#04060a 100%);color:var(--text);font-family:'Inter',system-ui,sans-serif;height:100vh;overflow:hidden;-webkit-font-smoothing:antialiased}
+#world{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0}
+.cin-grain{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.04;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)' opacity='0.6'/></svg>");mix-blend-mode:overlay}
+
+/* ── cinematic chrome ── */
+.cin-flank{position:fixed;top:max(1.6rem,env(safe-area-inset-top,0px) + .6rem);z-index:100;display:flex;flex-direction:column;gap:.4rem;opacity:0;transform:translateY(-8px);animation:cin-fi 700ms ease 250ms forwards}
+.cin-flank--left{left:max(1.6rem,env(safe-area-inset-left,0px) + .6rem);align-items:flex-start}
+.cin-wordmark{font-family:'Cinzel',serif;font-size:.78rem;font-weight:600;letter-spacing:.28em;color:var(--gold-soft);text-decoration:none;text-shadow:0 0 8px var(--gold-glow);line-height:1}
+.cin-version{font-family:'Inter',sans-serif;font-size:.56rem;font-weight:500;color:rgba(125,214,255,.55);letter-spacing:.2em;text-transform:uppercase}
+.cin-title{position:fixed;top:max(1.6rem,env(safe-area-inset-top,0px) + .6rem);left:50%;transform:translateX(-50%);text-align:center;z-index:100;pointer-events:none;opacity:0;animation:cin-fic 700ms ease 350ms forwards}
+.cin-title__name{font-family:'Orbitron',sans-serif;font-size:18px;font-weight:700;color:var(--gold);letter-spacing:.24em;text-transform:uppercase;text-shadow:0 0 14px var(--gold-glow),0 0 32px rgba(255,174,32,.18);margin-bottom:4px;line-height:1}
+.cin-title__sub{font-family:'Inter',sans-serif;font-size:9px;font-weight:500;color:var(--cyan-soft);letter-spacing:.22em;text-transform:uppercase}
+.cin-tick{position:fixed;width:16px;height:16px;z-index:99;pointer-events:none;opacity:0;animation:cin-fi 800ms ease 600ms forwards}
+.cin-tick::before,.cin-tick::after{content:'';position:absolute;background:rgba(125,214,255,.45)}
+.cin-tick--tl{top:.9rem;left:.9rem}.cin-tick--tr{top:.9rem;right:.9rem}.cin-tick--bl{bottom:.9rem;left:.9rem}.cin-tick--br{bottom:.9rem;right:.9rem}
+.cin-tick--tl::before{top:0;left:0;width:12px;height:1px}.cin-tick--tl::after{top:0;left:0;width:1px;height:12px}
+.cin-tick--tr::before{top:0;right:0;width:12px;height:1px}.cin-tick--tr::after{top:0;right:0;width:1px;height:12px}
+.cin-tick--bl::before{bottom:0;left:0;width:12px;height:1px}.cin-tick--bl::after{bottom:0;left:0;width:1px;height:12px}
+.cin-tick--br::before{bottom:0;right:0;width:12px;height:1px}.cin-tick--br::after{bottom:0;right:0;width:1px;height:12px}
+.cin-hints{position:fixed;bottom:max(1.6rem,env(safe-area-inset-bottom,0px) + .6rem);right:calc(1.6rem + 16px);z-index:100;display:flex;gap:.35rem;font-family:'Share Tech Mono',monospace;font-size:.62rem;letter-spacing:.1em;color:rgba(180,180,180,.45);text-transform:uppercase;opacity:0;animation:cin-fi 800ms ease 750ms forwards}
+.cin-hints kbd{background:rgba(125,214,255,.06);border:1px solid var(--cyan-faint);border-radius:2px;padding:1px 5px;margin-right:.3rem;color:var(--cyan);font-size:.58rem}
+@keyframes cin-fi{0%{opacity:0;transform:translateY(-8px)}100%{opacity:1;transform:translateY(0)}}
+@keyframes cin-fic{0%{opacity:0;transform:translate(-50%,-8px)}100%{opacity:1;transform:translate(-50%,0)}}
+
+/* ── layout: the world is the full-bleed canvas; title, readouts and rail float over it ── */
+.main-grid{position:fixed;top:5.5rem;left:1.6rem;right:1.6rem;bottom:1.6rem;z-index:5;pointer-events:none;animation:appfade 1100ms ease 200ms backwards}
+.main-grid > *{pointer-events:auto}
+@keyframes appfade{0%{opacity:0}100%{opacity:1}}
+.app-title{position:absolute;top:6px;left:9px;pointer-events:none}
+.app-title::before,.cin-title::before{content:'';position:absolute;inset:-28px -46px;z-index:-1;background:radial-gradient(ellipse at 50% 50%,rgba(6,8,12,.92) 35%,rgba(6,8,12,0) 72%)}
+.app-title__name{font-family:'Orbitron',sans-serif;font-size:23px;font-weight:700;color:var(--gold);letter-spacing:.14em;text-transform:uppercase;text-shadow:0 0 14px var(--gold-glow),0 0 34px rgba(255,174,32,.18);line-height:1}
+.app-title__mode{font-family:'Orbitron',sans-serif;font-size:11.5px;font-weight:600;color:var(--cyan);letter-spacing:.16em;text-transform:uppercase;text-shadow:0 0 8px var(--cyan-glow);margin-top:7px}
+.app-title__scope{font-family:'Share Tech Mono',monospace;font-size:9.5px;color:var(--text-dim);letter-spacing:.18em;text-transform:uppercase;margin-top:5px}
+
+.cap-rail{position:absolute;top:16px;right:16px;max-height:calc(100% - 32px);width:300px;display:flex;flex-direction:column;gap:8px;z-index:10}
+.control-panel{position:relative;width:100%;flex:0 1 auto;min-height:0;background:var(--glass-bg);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);border:1px solid var(--glass-border);border-radius:8px;box-shadow:var(--glass-shadow);padding:16px;overflow-y:auto;flex:0 0 auto}
+.info-frame{flex:0 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;background:var(--glass-bg);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);border:1px solid var(--glass-border);border-radius:8px;box-shadow:var(--glass-shadow);padding:13px 15px 14px}
+.info-frame > *{flex-shrink:0}
+.mode-desc{padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid var(--glass-border)}
+.md-title{font-family:'Orbitron',sans-serif;font-size:10px;font-weight:700;color:var(--gold);letter-spacing:.16em;text-transform:uppercase;text-shadow:0 0 6px var(--gold-glow);margin-bottom:6px}
+.md-text{font-family:'Inter',sans-serif;font-size:12.5px;line-height:1.5;color:rgba(230,230,230,.78)}
+.md-text b{color:#fff;font-weight:600}
+.eq-card{padding:1px 0 2px;text-align:center;overflow-x:auto;overflow-y:hidden}
+.eq-l{font-family:'Orbitron',sans-serif;font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);text-shadow:0 0 6px var(--gold-glow);margin-bottom:5px;padding-bottom:4px;border-bottom:1px solid var(--gold-faint);text-align:left}
+.eq-card .katex{font-size:16px}.eq-card .katex-display{margin:0;overflow:visible}
+.keyrow{font-family:'Inter',sans-serif;font-size:11px;color:rgba(230,230,230,.7);display:flex;align-items:center;gap:8px;margin:4px 0}
+.keyrow i{flex:0 0 22px;height:0;border-top:2.5px solid;font-style:normal}
+.keyrow i.dot{flex:0 0 10px;height:10px;border:none;border-radius:50%}
+.keyrow i.sq{flex:0 0 12px;height:12px;border:none;border-radius:2px}
+.keysec{margin-top:10px}
+
+/* the guided-step panel (capacitor #gP vocabulary) */
+#gP{background:rgba(255,174,32,.05);border:1px solid var(--gold-faint);border-radius:6px;padding:11px 12px;margin-bottom:10px}
+.gp-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.gp-t{font-family:'Orbitron',sans-serif;font-size:11px;font-weight:700;color:var(--gold);letter-spacing:.14em}
+.gp-s{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--text-dim)}
+.gp-head{font-family:'Inter',sans-serif;font-size:13px;font-weight:600;color:#fff;line-height:1.35}
+.gp-nav{display:flex;gap:4px;margin-top:10px}
+.gp-btn{flex:1 1 0;white-space:nowrap;font-family:'Orbitron',sans-serif;font-size:8.5px;font-weight:600;letter-spacing:.08em;padding:5px 2px;border-radius:3px;cursor:pointer;border:1px solid rgba(255,255,255,.1);background:rgba(8,12,18,.6);color:rgba(220,220,220,.6);transition:all .12s}
+.gp-btn:hover:not(:disabled){color:var(--cyan);border-color:var(--cyan-faint);text-shadow:0 0 6px var(--cyan-glow)}
+.gp-btn:disabled{opacity:.35;cursor:default}
+.seg{display:flex;gap:5px;margin-bottom:10px}
+.seg-btn{flex:1;text-align:center;font-family:'Orbitron',sans-serif;font-size:10px;font-weight:600;letter-spacing:.1em;padding:6px 2px;border-radius:4px;cursor:pointer;border:1px solid rgba(255,255,255,.08);background:linear-gradient(180deg,rgba(20,26,36,.78),rgba(8,12,18,.88));color:rgba(220,220,220,.55);transition:all .14s}
+.seg-btn:hover{color:var(--cyan);border-color:var(--cyan-faint)}
+.seg-btn.on{border-color:var(--gold-faint);color:var(--gold);text-shadow:0 0 6px var(--gold-glow);background:linear-gradient(180deg,rgba(255,174,32,.18),rgba(160,104,32,.08))}
+.section-label{font-family:'Orbitron',sans-serif;font-size:10px;font-weight:700;color:var(--gold);letter-spacing:.2em;text-transform:uppercase;text-shadow:0 0 6px var(--gold-glow);display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.section-label small{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--text-dim);letter-spacing:.04em;text-shadow:none;font-weight:400}
+
+/* sliders — recessed channel + amber-thumbed nub (optics-lab) */
+.slider-row{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.slider-row .sl{font-family:'Inter',sans-serif;font-size:10.5px;color:var(--text-dim);letter-spacing:.04em;white-space:nowrap;min-width:78px;font-weight:500}
+.slider-row input[type=range]{flex:1;min-width:0;-webkit-appearance:none;appearance:none;height:4px;background:rgba(4,6,10,.85);border:1px solid rgba(255,174,32,.20);border-radius:2px;outline:none;cursor:pointer}
+.slider-row input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:12px;height:12px;border-radius:50%;background:var(--gold);border:1px solid #ffd080;box-shadow:0 0 6px var(--gold-glow);cursor:pointer}
+.slider-row input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:var(--gold);border:1px solid #ffd080;box-shadow:0 0 6px var(--gold-glow);cursor:pointer}
+.slider-row .sv{font-size:12px;color:var(--cyan);text-shadow:0 0 5px var(--cyan-glow);font-family:'Share Tech Mono',monospace;min-width:62px;text-align:left}
+.hint{font-family:'Share Tech Mono',monospace;font-size:9.5px;color:var(--text-dim);letter-spacing:.03em;margin:0 0 10px}
+
+/* readouts: bottom-left of the world, floating on the void at the canonical inset */
+.readout-band{position:absolute;left:9px;bottom:9px;display:flex;flex-direction:column;gap:6px}
+.readout-band .section-label{text-shadow:0 0 6px var(--gold-glow),0 0 3px #06080c,0 0 6px #06080c}
+.rgrid{display:grid;grid-template-columns:repeat(5,minmax(78px,1fr));gap:6px}
+.rcard{background:rgba(6,10,18,.82);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--card-border);border-radius:4px;padding:8px 10px;box-shadow:inset 0 1px 3px rgba(0,0,0,.5);display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}
+.rk{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--text-dim)}
+.rv{font-family:'Share Tech Mono',monospace;font-size:15px;color:var(--cyan);text-shadow:0 0 6px var(--cyan-glow)}
+.rs{font-family:'Share Tech Mono',monospace;font-size:10.5px;color:rgba(255,208,128,.8)}
+.gcard{background:rgba(6,10,18,.92);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--card-border);border-radius:4px;box-shadow:inset 0 1px 3px rgba(0,0,0,.5);padding:6px}
+.gcard canvas{display:block}
+
+html.embed .cin-flank,html.embed .cin-title,html.embed .cin-tick,html.embed .cin-grain,html.embed .cin-hints{display:none !important}
+html.embed .main-grid{top:1.6rem !important}
+.control-panel::-webkit-scrollbar,.info-frame::-webkit-scrollbar{width:8px}
+.control-panel::-webkit-scrollbar-track,.info-frame::-webkit-scrollbar-track{background:linear-gradient(90deg,rgba(0,0,0,.45) 0%,rgba(4,6,10,.65) 25%,rgba(4,6,10,.65) 75%,rgba(0,0,0,.45) 100%);border-radius:4px;box-shadow:inset 1px 0 3px rgba(0,0,0,.55),inset -1px 0 3px rgba(0,0,0,.55),inset 0 2px 4px rgba(0,0,0,.35);margin:4px 0}
+.control-panel::-webkit-scrollbar-thumb,.info-frame::-webkit-scrollbar-thumb{border-radius:4px;background:rgba(40,52,68,.6);border-left:1px solid rgba(125,214,255,.10);border-right:1px solid rgba(255,174,32,.22);border-top:1px solid rgba(255,255,255,.14);border-bottom:.5px solid rgba(0,0,0,.22)}
+@supports (-moz-appearance:none){.control-panel{scrollbar-width:thin;scrollbar-color:rgba(125,214,255,.45) rgba(4,6,10,.6)}}
+/* this app: the readout band holds the Lenz chain (cards) beside the live graph */
+.band-row{display:flex;gap:8px;align-items:flex-start}
+.rgrid{grid-template-columns:repeat(5,auto)}
+.rcard{padding:7px 9px}
+.rv{font-size:12.5px;white-space:nowrap}
+.rs{white-space:nowrap}
+/* ?reel=1: a vertical 9:16 loop of step 5 for phones and social posts. Canvas only. */
+html.reel .main-grid,html.reel .cin-flank,html.reel .cin-title,html.reel .cin-hints,html.reel .cin-tick{display:none !important}
+</style>
+<script>{const q=new URLSearchParams(location.search);if(q.has('embed'))document.documentElement.classList.add('embed');if(q.has('reel'))document.documentElement.classList.add('reel');}</script>
+</head>
+<body>
+<canvas id="world"></canvas>
+<div class="cin-grain" aria-hidden="true"></div>
+<div class="cin-flank cin-flank--left"><span class="cin-wordmark">PEIRASTES</span><span class="cin-version">v3.5</span></div>
+<div class="cin-title"><div class="cin-title__name">Push-Back</div><div class="cin-title__sub">A changing current and a loop · PSE-II</div></div>
+<div class="cin-tick cin-tick--tl"></div><div class="cin-tick cin-tick--tr"></div><div class="cin-tick cin-tick--bl"></div><div class="cin-tick cin-tick--br"></div>
+
+<div class="main-grid">
+  <div class="app-title">
+    <div class="app-title__name">Push-Back</div>
+    <div class="app-title__mode" id="modeLine"></div>
+    <div class="app-title__scope">PSE-II &bull; Ch 28 &rarr; 29 &bull; A loop answers a change</div>
+  </div>
+
+  <div class="readout-band" id="rband">
+    <div class="section-label">Lenz, Step by Step <small id="bandSub">signs: up = +, seen from above</small></div>
+    <div class="band-row">
+      <div class="rgrid" id="cards"></div>
+      <div class="gcard"><canvas id="gv"></canvas></div>
+    </div>
+  </div>
+
+  <div class="cap-rail" id="rail">
+    <div class="control-panel">
+      <div id="gP">
+        <div class="gp-hdr"><span class="gp-t" id="gpStep"></span><span class="gp-s" id="gpName"></span></div>
+        <div class="gp-head" id="gpHead"></div>
+        <div class="gp-nav"><button class="gp-btn" id="bBack">&#9664; BACK</button><button class="gp-btn" id="bNext">NEXT &#9654;</button><button class="gp-btn" id="bReplay">&#8634; REPLAY</button><button class="gp-btn" id="bPause">PAUSE</button></div>
+      </div>
+      <div class="seg" id="seg"></div>
+      <div class="section-label">Controls</div>
+      <div class="slider-row"><span class="sl">slow motion</span><input type="range" id="pIn" min="6" max="24" step="1" value="12"><span class="sv" id="pVal"></span></div>
+      <div class="hint">the real current swings 60 times a second</div>
+    </div>
+    <div class="info-frame">
+      <div class="mode-desc"><div class="md-title">Overview</div><div class="md-text" id="ovText"></div></div>
+      <div class="eq-l" id="eqTitle"></div><div class="eq-card" id="eqBody"></div>
+      <div class="keysec"><div class="eq-l">Key</div><div id="key"></div></div>
+    </div>
+  </div>
+</div>
+<div class="cin-hints"><span><kbd>&larr;</kbd><kbd>&rarr;</kbd>Steps</span><span><kbd>Space</kbd>Pause</span><span><kbd>R</kbd>Replay</span></div>
+
+<script>
+"use strict";
+// PHYSICS-BEGIN
+// A long straight wire carries I = I0 sin(phi), phi = 2 pi f t. A flat circular loop (radius a) lies in the same plane as
+// the wire, its centre a distance d from it. The wire's field through the loop is perpendicular to the loop ("up" for I > 0).
+// Flux, exact (the field weakens across the loop):  Phi = (mu0 I / 2 pi) * integral over the disk of dA / (d - x)
+//                                                       = mu0 I (d - sqrt(d^2 - a^2)).
+// Faraday: emf = -dPhi/dt. The loop is mostly resistance (omega L ~ 1e-4 ohm << R = 0.010 ohm), so I' = emf / R.
+// Sign convention: up = +. I' > 0 = counterclockwise seen from above (its own field B' points up).
+const PH = (() => {
+  const mu0 = 4e-7 * Math.PI, I0 = 10.0, f = 60, a = 0.050, d = 0.100, R = 0.010, w = 2 * Math.PI * f;
+  const G = d - Math.sqrt(d * d - a * a);
+  function at(phi, dc = false) {
+    const I = dc ? I0 : I0 * Math.sin(phi), dI = dc ? 0 : I0 * w * Math.cos(phi);
+    const Phi = mu0 * I * G, dPhi = mu0 * dI * G, emf = -dPhi, Ip = emf / R;
+    return { I, dI, Phi, dPhi, emf, Ip, Bp: mu0 * Ip / (2 * a), Bw: mu0 * I / (2 * Math.PI * d) };   // Bp: B' at the loop's centre
+  }
+  const pk = { I: I0, Phi: mu0 * I0 * G, emf: mu0 * I0 * w * G, Ip: mu0 * I0 * w * G / R };
+  pk.Bp = mu0 * pk.Ip / (2 * a);
+  return { mu0, I0, f, a, d, R, w, G, at, pk };
+})();
+// PHYSICS-END
+
+const cv = document.getElementById("world"), ctx = cv.getContext("2d");
+const $ = (id) => document.getElementById(id);
+const CAP = 2.2, HOLD = 1.3;                                 // caption-first pause (s); hold at the end of a quarter (s)
+const COL = { I: "#ff3b30", B: "rgba(255,174,32,0.9)", ind: "#5fe3ff", Ip: "#3a6dff", text: "rgba(232,232,232,0.92)", dim: "rgba(232,232,232,0.55)", water: "rgba(70,150,255,0.16)" };
+let W = 0, H = 0, DPR = 1, UW = 0, BANDTOP = 0, per = 12;
+const REEL = document.documentElement.classList.contains('reel'), REEL_PER = 10, RO = REEL && new URLSearchParams(location.search).get('ro') !== '0';   // reel default = readouts; ?ro=0 = the wheel   // reel: one cycle every 10 s, looping
+let si = 0, wall = 0, paused = false, last = performance.now();
+const Q = Math.PI / 2;
+
+const SC = [
+  { name: "Steady Current", dc: true,
+    head: "A steady current: the loop does nothing.",
+    body: () => `The wire's current makes a magnetic field <b>B</b> that circles the wire (right-hand grip). Each circle marks one field strength, brighter for stronger. The field reaches everywhere at once; what grows is its <b>strength</b>, so a given strength is found farther out (watch the white probe: it stays put while its reading changes). Shown in a slice through the wire and the loop's centre, but the field wraps the whole wire. Next to the wire it passes <b>up through the loop</b>: a flux Φ, roughly A·B (exactly ∫B dA, since B weakens across the loop). Nothing changes, so the loop carries no current. In the pipe, the flow is steady: the wheel turns with it and pushes on nothing.`,
+    eqT: "The wire's field, and its flux", eq: String.raw`B = \frac{\mu_0 I}{2\pi r}, \qquad \Phi = \int B\,dA` },
+  { name: "Rising", q: 0,
+    head: "I grows (still +): B′ opposes B, so I′ is clockwise.",
+    body: () => `As I increases, still positive, B and Φ increase, still up: <b>the wire's circles spread outward</b>. The <b>change</b> ΔΦ points up, so the loop's own field <b>B′ points down</b>, against it. B′ down takes a <b>clockwise</b> I′, seen from above. The loop behaves like the wheel in the pipe: the flow is speeding up, the wheel has to be spun up with it, so it <b>drags the water back</b>.`,
+    eqT: "Faraday and Lenz", eq: String.raw`\mathcal{E} = -\frac{\Delta\Phi}{\Delta t}` },
+  { name: "Falling", q: 1,
+    head: "I shrinks (still +): B′ aligns with B, so I′ is counterclockwise.",
+    body: () => `Now I decreases but is still positive. B and Φ shrink, still up: the circles pull back toward the wire. ΔΦ points <b>down</b>, so B′ points <b>up</b>, along B, holding on to the flux. I′ is <b>counterclockwise</b>. The loop behaves like the wheel: the flow is slowing, the wheel's inertia keeps it turning, so it <b>pushes the water along</b>.`,
+    eqT: "Faraday and Lenz", eq: String.raw`\mathcal{E} = -\frac{\Delta\Phi}{\Delta t}` },
+  { name: "Reversed", q: 2,
+    head: "I reverses. I′ does not.",
+    body: () => `I passes through zero and grows the other way. B and Φ now point down, and grow. ΔΦ <b>still points down</b>, so B′ still points up and I′ is <b>still counterclockwise</b>. The loop's current did not flip when the wire's current flipped: it answers the <b>change</b>, and the change has not reversed. It flips at the peaks.`,
+    eqT: "Faraday and Lenz", eq: String.raw`\mathcal{E} = -\frac{\Delta\Phi}{\Delta t}` },
+  { name: "Full Cycle", full: true,
+    head: "The loop answers a quarter cycle behind.",
+    body: () => `Run continuously. Φ follows I: a sine. B′ follows the <b>rate of change</b> of Φ, with a minus sign: −cos. So B′ peaks a quarter cycle after the flux does, <b>90° behind</b>. The wheel does the same: it pushes hardest where the flow changes fastest, as the flow passes through zero, not at full flow. Next: Faraday's law puts a number on the push-back.`,
+    eqT: "A quarter cycle behind", eq: String.raw`\Phi \propto \sin\omega t \;\Rightarrow\; B' \propto -\frac{d\Phi}{dt} \propto -\cos\omega t` },
+];
+
+// ---------- timeline: caption first; a quarter plays, holds, replays; the full cycle runs on ----------
+function stateAt(S, w) {                                    // -> { phi, tau } ; tau = playback seconds (drives the moving dots)
+  if (S.dc) return { phi: Q, tau: Math.max(0, w - CAP) };
+  if (S.full) { const u = Math.max(0, w - CAP); return { phi: (2 * Math.PI * u) / per, tau: u }; }
+  const qt = per / 4; if (w < CAP) return { phi: S.q * Q + 1e-4, tau: 0 };
+  const u = (w - CAP) % (qt + HOLD), v = Math.min(u, qt);
+  return { phi: S.q * Q + 1e-4 + (Q - 2e-4) * (v / qt), tau: v, cyc: Math.floor((w - CAP) / (qt + HOLD)) };
+}
+
+// ---------- canvas + projection (the wire and loop as Cole drew them: loop flat, wire beside it, slanting away) ----------
+function resize() {
+  DPR = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight;
+  cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+  const r = $("rail").getBoundingClientRect(); UW = !REEL && r.left > 200 && r.left < W ? r.left : W;
+  BANDTOP = $("rband").getBoundingClientRect().top || H - 220;
+}
+const AZ = (-35 * Math.PI) / 180, EL = (24 * Math.PI) / 180, A = 1, D = 2, WL = REEL ? 9 : 2.7;   // reel: the wire runs right through the frame   // loop radius 1, wire 2 away (d/a = 2, as in the physics)
+let PS = 60, PCX = 0, PCY = 0;
+function P(x, y, z) {
+  const xp = x * Math.cos(AZ) - y * Math.sin(AZ), yp = x * Math.sin(AZ) + y * Math.cos(AZ);
+  return [PCX + PS * xp, PCY - PS * (z * Math.cos(EL) + yp * Math.sin(EL))];
+}
+const depth = (x, y) => x * Math.sin(AZ) + y * Math.cos(AZ);   // larger = farther
+const REEL_KEEP = new Set(["B′", "I"]);
+function label(txt, x, y, col, align = "left", size = 13.5) {
+  if (REEL && !REEL_KEEP.has(txt)) return;
+  ctx.font = `600 ${size}px Inter, system-ui, sans-serif`; const w = ctx.measureText(txt).width;
+  let X = align === "center" ? x - w / 2 : align === "right" ? x - w : x;
+  X = Math.max(35, Math.min(UW - w - 12, X));
+  ctx.lineWidth = 4; ctx.strokeStyle = "rgba(6,8,12,0.92)"; ctx.lineJoin = "round"; ctx.strokeText(txt, X, y);
+  ctx.fillStyle = col; ctx.fillText(txt, X, y);
+}
+function arrowHead(x, y, ang, col, h = 9) {
+  ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(x + h * Math.cos(ang), y + h * Math.sin(ang));
+  ctx.lineTo(x + h * Math.cos(ang + 2.5), y + h * Math.sin(ang + 2.5)); ctx.lineTo(x + h * Math.cos(ang - 2.5), y + h * Math.sin(ang - 2.5)); ctx.closePath(); ctx.fill();
+}
+function arrow(x0, y0, x1, y1, col, wdt = 3) {
+  ctx.strokeStyle = col; ctx.lineWidth = wdt; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+  arrowHead(x1, y1, Math.atan2(y1 - y0, x1 - x0), col, 6 + 2 * wdt);
+}
+
+// ---------- the two fields in the slice (scene units: loop radius 1, wire 2 away) ----------
+const SX0 = -2.2, SX1 = 4.6, SZ = REEL ? 3.6 : 2.2;      // the reel's slice is taller (it fills the phone frame)                       // the slice shown: x across, z up
+const RK = REEL ? [0.4, 0.62, 0.9, 1.3, 1.9, 2.8, 4.1, 5.9, 8.5] : [0.4, 0.62, 0.9, 1.3, 1.9, 2.8, 4.1];   // reel adds weaker, farther circles      // equal-strength circle radii at peak current (B ~ 1/r)
+// The loop's field B' in the slice, by Biot-Savart summed round the loop (I' = +1, counterclockwise from above).
+// In this plane (through the loop's axis) the field has no sideways part, so its lines lie flat in the slice.
+const LOOPF = (() => {
+  const N = 120, du = (2 * Math.PI) / N, seg = [];
+  for (let i = 0; i < N; i++) { const u = (i + 0.5) * du; seg.push([Math.cos(u), Math.sin(u), -Math.sin(u), Math.cos(u)]); }
+  const Bf = (x, z) => { let bx = 0, bz = 0;
+    for (const [lx, ly, dx, dy] of seg) { const rx = x - lx, ry = -ly, r3 = Math.pow(rx * rx + ry * ry + z * z, 1.5);
+      bx += (dy * z) / r3; bz += (dx * ry - dy * rx) / r3; }      // dl x r, y-part vanishes in this plane
+    return [bx * du, bz * du]; };
+  const box = (x, z) => x > -2.2 && x < 2.6 && Math.abs(z) < SZ;
+  const trace = (x, z, sgn) => { const pts = [[x, z]], h = 0.022;
+    for (let i = 0; i < 4000; i++) {
+      let [bx, bz] = Bf(x, z), m = Math.hypot(bx, bz); const hx = x + sgn * 0.5 * h * bx / m, hz = z + sgn * 0.5 * h * bz / m;
+      [bx, bz] = Bf(hx, hz); m = Math.hypot(bx, bz); x += sgn * h * bx / m; z += sgn * h * bz / m; pts.push([x, z]);
+      if (!box(x, z)) return { pts, closed: false };
+      if (i > 60 && Math.hypot(x - pts[0][0], z - pts[0][1]) < 0.6 * h) { pts.push(pts[0]); return { pts, closed: true }; }
+    }
+    return { pts, closed: false };
+  };
+  const out = [];
+  for (const x0 of [0, 0.5, 0.8, 1.2]) for (const sx of x0 === 0 ? [1] : [1, -1]) {
+    const f = trace(sx * x0, 0, 1);
+    if (f.closed) { out.push(f.pts); continue; }
+    const b = trace(sx * x0, 0, -1); out.push(b.pts.reverse().concat(f.pts.slice(1)));
+  }
+  return out;
+})();
+
+// ---------- the loop's flux function (exact): for a circular loop of radius a = 1, its field lines in any plane through
+// its axis are the contours of Psi = rho * A_phi, with A_phi from the complete elliptic integrals K, E (AGM):
+//   rho A_phi  ~  (sqrt(rho) / k) [ (1 - k^2/2) K(k) - E(k) ],   k^2 = 4 rho / ((1 + rho)^2 + z^2)   (constants dropped)
+// Lines at equal steps of Psi carry equal flux, so their crowding shows the strength.
+// The grid covers the whole slice, so B' runs out to the frame's edges.
+const LPSI = (() => {
+  const KE = (k) => { let a = 1, b = Math.sqrt(1 - k * k), c = k, sum = 0.5 * c * c, pw = 0.5;
+    for (let i = 0; i < 40 && Math.abs(c) > 1e-15; i++) { c = (a - b) / 2; const an = (a + b) / 2; b = Math.sqrt(a * b); a = an; pw *= 2; sum += pw * c * c; }
+    const K = Math.PI / (2 * a); return [K, K * (1 - sum)]; };
+  const F = (x, z) => { const r = Math.abs(x); if (r < 1e-9) return 0; const k2 = Math.min(0.999999999, (4 * r) / ((1 + r) * (1 + r) + z * z)), k = Math.sqrt(k2), [K, E] = KE(k);
+    return (Math.sqrt(r) / k) * ((1 - k2 / 2) * K - E); };
+  const X0 = SX0, X1 = SX1, Z0 = -SZ, h = 0.025, nx = Math.round((X1 - X0) / h), nz = Math.round((2 * SZ) / h), G = new Float64Array((nx + 1) * (nz + 1));
+  for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) G[j * (nx + 1) + i] = F(X0 + i * h, Z0 + j * h);
+  const NL = 6, dPsi = F(0.42, 0), max = F(0.985, 0);                    // at peak the outermost line passes x = 0.42 inside the loop
+  function contour(L, seg) {                                             // marching squares on the cached grid
+    for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
+      const o = j * (nx + 1) + i, a = G[o], b = G[o + 1], c = G[o + nx + 2], d = G[o + nx + 1];
+      if ((a < L && b < L && c < L && d < L) || (a >= L && b >= L && c >= L && d >= L)) continue;
+      const x = X0 + i * h, z = Z0 + j * h, pts = [];
+      const e = (p, q, xa, za, xb, zb) => { if ((p < L) !== (q < L)) { const t = (L - p) / (q - p); pts.push(xa + t * (xb - xa), za + t * (zb - za)); } };
+      e(a, b, x, z, x + h, z); e(b, c, x + h, z, x + h, z + h); e(c, d, x + h, z + h, x, z + h); e(d, a, x, z + h, x, z);
+      if (pts.length >= 4) seg(pts[0], pts[1], pts[2], pts[3]); if (pts.length === 8) seg(pts[4], pts[5], pts[6], pts[7]);
+    }
+  }
+  function cross(L) {                                                    // where level L meets z = 0, x > 0: inside (up) and outside (down)
+    const bis = (lo, hi, inc) => { for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; ((F(m, 0) < L) === inc) ? (lo = m) : (hi = m); } return (lo + hi) / 2; };
+    const out = [[bis(1e-6, 0.999, true), true]]; if (F(SX1 - 0.05, 0) < L) out.push([bis(1.001, SX1 - 0.05, false), false]); return out;
+  }
+  return { F, contour, cross, NL, dPsi, max };
+})();
+
+// ---------- the probe: a fixed point at the loop's centre, 10.0 cm from the wire. It never moves; only its reading does.
+// Reads the wire's field there, B = mu0 I / (2 pi d): the field that sets the loop's flux (Phi ~ A B here).
+let CHIP = [0, 0, 0, 0];
+function drawProbe(s) {
+  const [X, Y] = P(0, 0, 0), B = s.Bw * 1e6, u = Math.abs(B) / 20.0;          // 20.0 uT at peak
+  ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(X, Y, 7.5, 0, 2 * Math.PI); ctx.stroke();
+  ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(X, Y, 2.6, 0, 2 * Math.PI); ctx.fill();
+  if (RO) return;                                            // the readouts below carry B
+  if (REEL) {                                                // reading beside the dot, nothing else
+    const t = `${Math.abs(B).toFixed(1)} µT ${Math.abs(B) < 0.05 ? "" : B > 0 ? "↑" : "↓"}`;
+    ctx.font = "16px 'Share Tech Mono', monospace"; const w = ctx.measureText(t).width, tx = X - 16 - w, ty = Y - 0.6 * PS;
+    ctx.lineWidth = 4; ctx.strokeStyle = "rgba(6,8,12,0.92)"; ctx.strokeText(t, tx, ty); ctx.fillStyle = "#ffffff"; ctx.fillText(t, tx, ty);
+    ctx.strokeStyle = "rgba(255,255,255,0.4)"; ctx.lineWidth = 1; ctx.setLineDash([2, 3]); ctx.beginPath(); ctx.moveTo(X - 7, Y - 6); ctx.lineTo(tx + w - 4, ty + 5); ctx.stroke(); ctx.setLineDash([]);
+    return;
+  }
+  // the chip: upper left of the slice
+  const [Xc, Yc] = P(SX0, 0, SZ), cw = 216, ch = 62, cx = Math.max(35, Xc - 6), cy = Math.max(176, Yc + 10);
+  ctx.strokeStyle = "rgba(255,255,255,0.45)"; ctx.lineWidth = 1; ctx.setLineDash([2, 3]); ctx.beginPath(); ctx.moveTo(X - 8, Y - 6); ctx.lineTo(cx + cw * 0.55, cy + ch); ctx.stroke(); ctx.setLineDash([]);
+  CHIP = [cx, cy, cx + cw, cy + ch]; ctx.fillStyle = "rgba(6,10,18,0.88)"; ctx.strokeStyle = "rgba(255,255,255,0.18)"; ctx.beginPath(); ctx.roundRect(cx, cy, cw, ch, 5); ctx.fill(); ctx.stroke();
+  ctx.font = "600 10.5px Inter, sans-serif"; ctx.fillStyle = "rgba(232,232,232,0.7)"; ctx.fillText("PROBE · fixed at the loop's centre", cx + 10, cy + 16);
+  ctx.font = "15px 'Share Tech Mono', monospace"; ctx.fillStyle = "#ffae20";
+  ctx.fillText(`B = ${Math.abs(B).toFixed(1).padStart(4, " ")} µT ${Math.abs(B) < 0.05 ? "" : B > 0 ? "up" : "down"}`, cx + 10, cy + 36);
+  ctx.fillStyle = "rgba(255,255,255,0.08)"; ctx.fillRect(cx + 10, cy + 45, cw - 20, 7);
+  ctx.fillStyle = "#ffae20"; ctx.fillRect(cx + 10, cy + 45, (cw - 20) * Math.min(1, u), 7);
+}
+
+// ---------- the moving parts (accumulated from playback time, so they stop when the picture holds) ----------
+let sWire = 0, sLoop = 0, sWheel = 0, lastTau = 0, lastSi = -1, parts = [];
+function advance(S, st, s) {
+  let dt = st.tau - lastTau; lastTau = st.tau; if (lastSi !== si) { lastSi = si; dt = 0; }
+  if (dt < 0 || dt > 0.2) dt = 0;
+  sWire += dt * 0.9 * (2.7 / WL) * (s.I / PH.I0); sLoop += dt * 1.4 * (s.Ip / PH.pk.Ip); sWheel -= dt * 2.2 * (s.I / PH.I0);   // canvas angles run clockwise; flow to the right turns the wheel counterclockwise
+  for (const p of parts) p.u = (((p.u + dt * 0.16 * (s.I / PH.I0)) % 1) + 1) % 1;
+}
+for (let i = 0; i < 46; i++) parts.push({ u: Math.random(), v: 0.12 + 0.76 * Math.random() });
+
+// ---------- the scene ----------
+function drawWireScene(s, S) {
+  const Bs = Math.abs(s.I) / PH.I0, sgnI = Math.sign(s.I) || 1;
+  const loopPt = (u) => P(A * Math.cos(u), A * Math.sin(u), 0);
+  const halfLoop = (front) => {                              // back half first, front half after the field lines
+    ctx.strokeStyle = front ? "rgba(225,232,240,0.95)" : "rgba(225,232,240,0.55)"; ctx.lineWidth = 5; ctx.lineCap = "round";
+    ctx.beginPath(); let on = false;
+    for (let i = 0; i <= 120; i++) { const u = (i / 120) * 2 * Math.PI, f = depth(Math.cos(u), Math.sin(u)) < 0;
+      const [X, Y] = loopPt(u); if (f === front) { on ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); on = true; } else on = false; }
+    ctx.stroke();
+  };
+  halfLoop(false);
+  // the slice: a vertical plane through the wire's cross-section and the loop's centre. Both fields lie flat in it.
+  const inBox = (x, z) => x >= SX0 && x <= SX1 && Math.abs(z) <= SZ;
+  if (!REEL) { ctx.setLineDash([5, 6]); ctx.strokeStyle = "rgba(160,170,185,0.28)"; ctx.lineWidth = 1.2; ctx.beginPath();
+  [[SX0, -SZ], [SX1, -SZ], [SX1, SZ], [SX0, SZ], [SX0, -SZ]].forEach(([x, z], i) => { const [X, Y] = P(x, 0, z); i ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); });
+  ctx.stroke(); ctx.setLineDash([]); }
+  // the wire's B: circles of EQUAL STRENGTH. Each circle is one fixed |B|; |B| = mu0 I / 2 pi r, so that strength sits at
+  // r = mu0 |I| / (2 pi |B|): as I grows every circle moves outward, as I falls they shrink back into the wire.
+  // Brighter = stronger. (At 60 Hz the change reaches the loop in ~0.3 ns, so the whole pattern scales at once.)
+  const drawCirc = (y0, r, alpha, heads) => {
+    ctx.globalAlpha = alpha; ctx.strokeStyle = COL.B; ctx.lineWidth = 1.7; ctx.beginPath(); let on = false;
+    for (let i = 0; i <= 200; i++) { const ps = (i / 200) * 2 * Math.PI, x = D - r * Math.cos(ps), z = r * Math.sin(ps);
+      if (y0 !== 0 || inBox(x, z)) { const [X, Y] = P(x, y0, z); on ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); on = true; } else on = false; }
+    ctx.stroke();
+    if (heads) for (const ps of [0.02, Math.PI / 2, Math.PI, 1.5 * Math.PI]) {
+      const x = D - r * Math.cos(ps), z = r * Math.sin(ps); if (!inBox(x, z)) continue;
+      const [X0, Y0] = P(x, y0, z), d2 = 0.02 * sgnI, [X1, Y1] = P(D - r * Math.cos(ps + d2), y0, r * Math.sin(ps + d2));
+      arrowHead(X0, Y0, Math.atan2(Y1 - Y0, X1 - X0), COL.B, 8);
+    }
+    ctx.globalAlpha = 1;
+  };
+  for (const rk of RK) { const r = rk * Bs; if (r < 0.1) continue; const a = 0.22 + 0.7 * Math.sqrt(RK[0] / rk);
+    drawCirc(0, r, a, r > 0.5); }
+  // the loop's own field B': field lines at a FIXED FLUX PER LINE (contours of the flux function at k * dPsi).
+  // Strength follows I', so as |I'| grows more lines fit and they spread outward; as it falls they collapse into the
+  // loop's wire. Same growing-and-shrinking reading as the wire's circles. (Enlarged: B' is ~0.4 % of B.)
+  const ipn = s.Ip / PH.pk.Ip, ai = Math.abs(ipn);
+  if (ai > 0.02) {
+    const g = Math.sign(ipn);
+    for (let k = 1; k <= LPSI.NL; k++) {
+      const L = (k * LPSI.dPsi) / ai; if (L > LPSI.max) break;          // this line now sits closer to the wire than we draw
+      ctx.strokeStyle = COL.ind; ctx.lineWidth = 1.5; ctx.globalAlpha = 0.3 + 0.55 * Math.min(1, k / LPSI.NL);
+      ctx.beginPath(); LPSI.contour(L, (x0, z0, x1, z1) => { const [A0, B0] = P(x0, 0, z0), [A1, B1] = P(x1, 0, z1); ctx.moveTo(A0, B0); ctx.lineTo(A1, B1); }); ctx.stroke();
+      if (k % 2) for (const sx of [1, -1]) for (const [x, up] of LPSI.cross(L)) {          // arrows where the line crosses the loop's plane
+        const X = sx * x, dirUp = up === (g > 0);                                // inside the loop B' runs one way, outside the other
+        const [X0, Y0] = P(X, 0, 0), [X1, Y1] = P(X, 0, dirUp ? 0.05 : -0.05); arrowHead(X0, Y0, Math.atan2(Y1 - Y0, X1 - X0), COL.ind, 7);
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+  // B' at the loop's centre (enlarged: it is ~0.4 % of the wire's field there)
+  const bp = s.Bp / PH.pk.Bp;
+  if (Math.abs(bp) > 0.04) { const [X0, Y0] = P(0, 0, 0), [X1, Y1] = P(0, 0, 1.55 * bp); ctx.shadowColor = COL.ind; ctx.shadowBlur = 10; arrow(X0, Y0, X1, Y1, COL.ind, 3.5); ctx.shadowBlur = 0;
+    const lft = REEL && bp < 0; label("B′", lft ? X1 - 12 : X1 + 10, Y1 + (bp > 0 ? 8 : 0), COL.ind, lft ? "right" : "left", REEL ? 18 : 15); }
+  halfLoop(true);
+  drawProbe(s);
+  // I' on the loop: dots moving round it (counterclockwise from above = increasing u)
+  const ip = s.Ip / PH.pk.Ip;
+  if (Math.abs(ip) > 0.03) { ctx.fillStyle = COL.Ip; ctx.shadowColor = COL.Ip; ctx.shadowBlur = 8; ctx.globalAlpha = 0.35 + 0.65 * Math.abs(ip);
+    for (let k = 0; k < 12; k++) { const [X, Y] = loopPt(sLoop + (k * 2 * Math.PI) / 12); ctx.beginPath(); ctx.arc(X, Y, 3.6, 0, 2 * Math.PI); ctx.fill(); }
+    ctx.globalAlpha = 1; ctx.shadowBlur = 0;
+    // a direction arrow on the near side of the loop; its arc length follows |I'|, like the wire's I arrow
+    const du = (0.06 + 0.64 * Math.abs(ip)) * Math.sign(ip), u0 = -0.96 - du / 2, [Xa, Ya] = loopPt(u0), [Xb, Yb] = loopPt(u0 + du);
+    ctx.shadowColor = COL.Ip; ctx.shadowBlur = 10; ctx.strokeStyle = COL.Ip; ctx.lineWidth = 3.5; ctx.lineCap = "round"; ctx.beginPath();
+    for (let i = 0; i <= 12; i++) { const [X, Y] = P(1.28 * Math.cos(u0 + (du * i) / 12), 1.28 * Math.sin(u0 + (du * i) / 12), 0); i ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); } ctx.stroke();
+    const [Xc, Yc] = P(1.28 * Math.cos(u0 + du), 1.28 * Math.sin(u0 + du), 0), [Xd, Yd] = P(1.28 * Math.cos(u0 + du * 0.96), 1.28 * Math.sin(u0 + du * 0.96), 0);
+    arrowHead(Xc, Yc, Math.atan2(Yc - Yd, Xc - Xd), COL.Ip, 6 + 2 * 3.5); ctx.shadowBlur = 0;
+  }
+  // the wire: a tube slanting away, its near end open toward the viewer
+  const [Xn, Yn] = P(D, -WL, 0), [Xf, Yf] = P(D, WL, 0);
+  ctx.lineCap = "butt"; ctx.strokeStyle = "rgba(150,160,175,0.95)"; ctx.lineWidth = 13; ctx.beginPath(); ctx.moveTo(Xn, Yn); ctx.lineTo(Xf, Yf); ctx.stroke();
+  ctx.strokeStyle = "rgba(225,232,240,0.55)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(Xn, Yn - 4); ctx.lineTo(Xf, Yf - 4); ctx.stroke();
+  ctx.fillStyle = "rgba(40,46,56,1)"; ctx.strokeStyle = "rgba(200,208,220,0.9)"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.ellipse(Xn, Yn, 4.5, 7, 0.5, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+  // the wire's current: dots along it (+ = away from the viewer)
+  const Is = s.I / PH.I0;
+  if (Math.abs(Is) > 0.03) { ctx.fillStyle = COL.I; ctx.shadowColor = COL.I; ctx.shadowBlur = 8; ctx.globalAlpha = 0.35 + 0.65 * Math.abs(Is);
+    const ND = Math.round((9 * WL) / 2.7); for (let k = 0; k < ND; k++) { const y = -WL + ((((sWire + k / ND) % 1) + 1) % 1) * 2 * WL, [X, Y] = P(D, y, 0); ctx.beginPath(); ctx.arc(X, Y, 3.4, 0, 2 * Math.PI); ctx.fill(); }
+    ctx.globalAlpha = 1; ctx.shadowBlur = 0;
+    const y0 = Is > 0 ? WL - 0.2 : WL + 0.2, y1 = Is > 0 ? WL + 0.9 : WL - 0.5;       // an arrow off the far end, pointing along I
+    const yc = REEL ? 1.9 : WL - 0.75, h = 0.6 * Math.abs(Is) + 0.05, sg = Math.sign(Is);      // length follows |I|, like the flow arrow
+    const [X0, Y0] = P(D + 0.35, yc - sg * h, 0), [X1, Y1] = P(D + 0.35, yc + sg * h, 0);
+    ctx.shadowColor = COL.I; ctx.shadowBlur = 10; arrow(X0 + 14, Y0 + 8, X1 + 14, Y1 + 8, COL.I, 3.5); ctx.shadowBlur = 0;   // same glow as the B' arrow
+    if (REEL) label("I", Math.max(X0, X1) + 24, Math.min(Y0, Y1) + 14, COL.I, "left", 18);
+  }
+  // labels
+  const [Xl, Yl] = P(-A, 0, 0), [Xw, Yw] = P(D, WL, 0), [Xc2, Yc2] = P(D - (D + 0.55), 0, 0), [Xt, Yt] = P(D + 0.4, 0, SZ);
+  { const [Xm, Ym] = P(D, 0.35 * WL, 0); label("wire: current I", Xm + 22, Ym + 30, COL.I); }
+  label("loop", Xl - 14, Yl + 5, "rgba(225,232,240,0.9)", "right");
+  { let lx = Xt - 40, ly = Yt - 10; if (ly > CHIP[1] - 4 && ly < CHIP[3] + 16 && lx < CHIP[2] + 12) lx = CHIP[2] + 14; label("the wire's B: circles of equal strength", lx, ly, "#ffae20"); }
+  if (Math.abs(ipn) > 0.03) { const [Xb, Yb] = P(-1.55, 0, -1.25); label("the loop's own field B′", Xb - 10, Yb, COL.ind, "right"); }
+  const yI = PCY + (REEL ? 2.05 : 2.55) * PS;
+  if (Math.abs(ip) > 0.03) label(`loop current I′: ${ip < 0 ? "clockwise" : "counterclockwise"} (seen from above)`, 35, yI, COL.Ip);
+  else if (S.dc) label("loop current I′: none", 35, yI, COL.dim);
+}
+
+// ---------- the pipe: water drives a paddle wheel; the loop behaves like this wheel ----------
+function drawPipe(s, S, x0, x1, yc) {
+  const L = x1 - x0, ph = 62, top = yc - ph / 2, bot = yc + ph / 2, xm = x0 + 0.5 * L, rw = 46, hubY = top - 6;
+  const v = s.I / PH.I0, push = -s.dI / (PH.I0 * PH.w);   // the wheel's push on the water, -dv/dt (scaled); from the same state as everything else
+  label("The loop behaves like this wheel", x0 + L / 2, top - 104, COL.text, "center", 14);
+  // housing (a bump on the pipe's top) + pipe walls + water
+  ctx.fillStyle = COL.water; ctx.fillRect(x0, top, L, ph); ctx.beginPath(); ctx.arc(xm, hubY, rw + 8, Math.PI, 2 * Math.PI); ctx.lineTo(xm + rw + 8, top); ctx.lineTo(xm - rw - 8, top); ctx.fill();
+  ctx.strokeStyle = "rgba(200,208,220,0.85)"; ctx.lineWidth = 2.5; ctx.beginPath();
+  ctx.moveTo(x0, top); ctx.lineTo(xm - rw - 8, top); ctx.arc(xm, hubY, rw + 8, Math.PI, 2 * Math.PI); ctx.lineTo(xm + rw + 8, top); ctx.lineTo(x1, top);
+  ctx.moveTo(x0, bot); ctx.lineTo(x1, bot); ctx.stroke();
+  // water particles
+  ctx.fillStyle = "rgba(150,200,255,0.75)";
+  for (const p of parts) { const X = x0 + p.u * L, Y = top + p.v * ph; if (Math.hypot(X - xm, Y - hubY) < rw + 2) continue; ctx.beginPath(); ctx.arc(X, Y, 1.9, 0, 2 * Math.PI); ctx.fill(); }
+  // the wheel (turns with the water: its lower blades move with the flow -> counterclockwise on screen for flow to the right)
+  ctx.strokeStyle = "rgba(225,232,240,0.95)"; ctx.lineWidth = 3; ctx.lineCap = "round";
+  for (let k = 0; k < 8; k++) { const a = sWheel + (k * Math.PI) / 4; ctx.beginPath(); ctx.moveTo(xm + 8 * Math.cos(a), hubY + 8 * Math.sin(a)); ctx.lineTo(xm + rw * Math.cos(a), hubY + rw * Math.sin(a)); ctx.stroke(); }
+  ctx.fillStyle = "rgba(60,68,80,1)"; ctx.beginPath(); ctx.arc(xm, hubY, 9, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+  // flow arrow (colour of I) and the wheel's push (colour of B')
+  const ax = xm + 20;                                          // both arrows centred here; labels sit to their left
+  label("flow", ax - 50, bot + 27, COL.I, "right"); label("wheel's push", ax - 50, bot + 55, COL.ind, "right");
+  if (Math.abs(v) > 0.04) { const len = 70 * v; ctx.shadowColor = COL.I; ctx.shadowBlur = 8; arrow(ax - len / 2, bot + 22, ax + len / 2, bot + 22, COL.I, 3); ctx.shadowBlur = 0; }
+  if (Math.abs(push) > 0.05) { const len = 70 * push; ctx.shadowColor = COL.ind; ctx.shadowBlur = 8; arrow(ax - len / 2, bot + 50, ax + len / 2, bot + 50, COL.ind, 3); ctx.shadowBlur = 0; }
+  const grow = s.I * s.dI > 0;
+  const cap = S.dc ? "steady flow: the wheel turns along, pushes nothing" : Math.abs(push) < 0.05 ? "flow at its peak, not changing: no push"
+    : grow ? "flow building up: the wheel resists it" : "flow dying down: the wheel keeps it going";
+  if (!REEL) label(cap, x0 + L / 2, bot + 84, COL.text, "center");
+  ctx.font = "600 12.5px Inter, sans-serif"; const parts2 = [["flow ↔ current I", COL.I], ["   wheel's spin ↔ flux Φ", "#ffae20"], ["   wheel's push ↔ B′", COL.ind]];
+  let tw = 0; for (const [t] of parts2) tw += ctx.measureText(t).width; let X = Math.max(35, x0 + L / 2 - tw / 2);
+  for (const [t, c] of parts2) { label(t, X, top - 80, c, "left", 12.5); ctx.font = "600 12.5px Inter, sans-serif"; X += ctx.measureText(t).width; }
+}
+
+// ---------- the graph: I (and B, Phi) on top, B' (and the wheel's push) below; one cycle ----------
+function drawGraph(S, phi, gwO) {
+  const gv = $("gv"), gh = 150, g = gv.getContext("2d"), cw = REEL ? 0 : $("cards").getBoundingClientRect().width;
+  const gw = gwO || Math.round(Math.max(240, Math.min(400, UW - 9 - cw - 8 - 12 - 24)));
+  if (gv.width !== gw * DPR || gv.height !== gh * DPR) { gv.width = gw * DPR; gv.height = gh * DPR; gv.style.width = gw + "px"; gv.style.height = gh + "px"; }
+  g.setTransform(DPR, 0, 0, DPR, 0, 0); g.clearRect(0, 0, gw, gh);
+  const L = REEL ? 30 : 70, R = gw - 8, x = (p) => L + (p / (2 * Math.PI)) * (R - L), y1 = (v) => 48 - v * 26, y2 = (v) => 118 - v * 22;
+  g.font = "600 10.5px Inter, sans-serif"; g.fillStyle = COL.I; g.fillText(REEL ? "I" : "I, B, Φ", 6, 52); g.fillStyle = COL.ind; g.fillText(REEL ? "B′" : "B′, push", 6, 122);
+  g.strokeStyle = "rgba(255,255,255,0.12)"; g.lineWidth = 1; g.beginPath(); g.moveTo(L, y1(0)); g.lineTo(R, y1(0)); g.moveTo(L, y2(0)); g.lineTo(R, y2(0)); g.stroke();
+  const qi = S.dc ? -1 : S.full ? Math.floor(((phi % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI) / Q) : S.q;
+  for (let k = 0; k < 4; k++) {
+    if (k === qi) { g.fillStyle = "rgba(255,174,32,0.08)"; g.fillRect(x(k * Q), 14, x(Q) - x(0), gh - 18); }
+    g.strokeStyle = "rgba(255,255,255,0.10)"; g.setLineDash([2, 4]); g.beginPath(); g.moveTo(x(k * Q), 14); g.lineTo(x(k * Q), gh - 4); g.stroke(); g.setLineDash([]);
+    g.fillStyle = k === qi ? "#ffae20" : "#8a8a8a"; g.font = "10px 'Share Tech Mono', monospace"; if (!REEL) g.fillText(String(k + 1), x(k * Q + Q / 2) - 3, 11);
+  }
+  const curve = (fn, yf, col) => { g.strokeStyle = col; g.lineWidth = 2.2; g.shadowColor = col; g.shadowBlur = 4; g.beginPath();
+    for (let i = 0; i <= 200; i++) { const p = (i / 200) * 2 * Math.PI, X = x(p), Y = yf(fn(p)); i ? g.lineTo(X, Y) : g.moveTo(X, Y); } g.stroke(); g.shadowBlur = 0; };
+  curve((p) => (S.dc ? 1 : Math.sin(p)), y1, COL.I);
+  curve((p) => (S.dc ? 0 : -Math.cos(p)), y2, COL.ind);
+  if (S.full) {                                               // the lag: flux peak (90 deg) to B' peak (180 deg)
+    g.strokeStyle = "rgba(232,232,232,0.75)"; g.lineWidth = 1.2; g.setLineDash([3, 3]);
+    g.beginPath(); g.moveTo(x(Q), y1(1)); g.lineTo(x(Q), y2(1) - 2); g.moveTo(x(2 * Q), y2(1)); g.lineTo(x(2 * Q), y1(1) + 2); g.stroke(); g.setLineDash([]);
+    const ym = (y1(0) + y2(0)) / 2 + 6; g.beginPath(); g.moveTo(x(Q), ym); g.lineTo(x(2 * Q), ym); g.stroke();
+    g.fillStyle = "#e8e8e8"; g.font = "600 10.5px Inter, sans-serif"; g.fillText(REEL ? "90°" : "90° behind", x(Q) + 6, ym - 4);
+  }
+  const pc = S.dc ? Q : ((phi % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+  g.strokeStyle = "rgba(255,255,255,0.85)"; g.lineWidth = 1.4; g.beginPath(); g.moveTo(x(pc), 14); g.lineTo(x(pc), gh - 4); g.stroke();
+  for (const [v, yf, col] of [[S.dc ? 1 : Math.sin(pc), y1, COL.I], [S.dc ? 0 : -Math.cos(pc), y2, COL.ind]]) { g.fillStyle = col; g.beginPath(); g.arc(x(pc), yf(v), 3.5, 0, 2 * Math.PI); g.fill(); }
+}
+
+// ---------- the Lenz chain (Cole's right-hand column), live ----------
+const fmt = (v, d = 2) => (Math.abs(v) < 5e-13 ? "0" : v.toFixed(d));
+function cards(S, s) {
+  const pos = s.I >= 0, grow = !S.dc && s.I * s.dI > 0, still = S.dc || Math.abs(s.dPhi) < 0.04 * PH.pk.emf;
+  const dir = (v) => (v > 0 ? "up" : "down");
+  const c = [];
+  c.push(["I", `${pos ? "+" : "−"}, ${S.dc ? "steady" : grow ? "growing" : "shrinking"}`, `${fmt(s.I, 1)} A`]);
+  c.push(["Φ", `${dir(s.Phi)}, ${S.dc ? "steady" : grow ? "growing" : "shrinking"}`, `${fmt(s.Phi * 1e9, 0)} nWb`]);
+  c.push(["ΔΦ", still ? "none" : dir(s.dPhi), `ℰ ${fmt(s.emf * 1e6, 1)} µV`]);
+  c.push(["B′", still ? "none" : `${dir(s.Bp)}, ${Math.sign(s.Bp) === Math.sign(s.Phi) ? "aligns" : "opposes"}`, `${fmt(s.Bp * 1e6, 3)} µT`]);
+  c.push(["I′", still ? "none" : s.Ip < 0 ? "CW" : "CCW", `${fmt(s.Ip * 1e3, 2)} mA`]);
+  $("cards").innerHTML = c.map(([k, v, n]) => `<div class="rcard"><span class="rk">${k}</span><span class="rv">${v}</span><span class="rs">${n}</span></div>`).join("");
+}
+
+// ---------- one frame ----------
+function frame(now) { const dt = Math.min(0.1, (now - last) / 1000); last = now; if (!paused) wall += dt; render(); requestAnimationFrame(frame); }
+const REEL_CAP = [["1 · Current rising", "the loop pushes back: B′ opposes B"], ["2 · Current falling", "the loop holds on: B′ aligns with B"],
+  ["3 · Current reversed, rising", "the loop pushes back again: B′ opposes"], ["4 · Current dying out", "the loop holds on again: B′ aligns"]];
+// reel variant ?ro=1: four live readouts in place of the wheel. Left = the wire (cause), right = the loop (response).
+function drawReadouts(s, y0) {
+  const cell = (x, y, sym, val, unit, dir, col) => {
+    ctx.textBaseline = "alphabetic";
+    ctx.font = "600 26px Inter, system-ui, sans-serif"; ctx.fillStyle = col; ctx.fillText(sym, x, y);
+    ctx.font = "30px 'Share Tech Mono', monospace"; ctx.fillStyle = "#ffffff"; ctx.textAlign = "right"; ctx.fillText(val, x + 150, y);
+    ctx.textAlign = "left"; ctx.font = "20px 'Share Tech Mono', monospace"; ctx.fillStyle = "rgba(255,255,255,0.65)"; ctx.fillText(unit, x + 158, y);
+    ctx.font = "600 26px Inter, system-ui, sans-serif"; ctx.fillStyle = col; ctx.fillText(dir, x + 204, y);
+  };
+  const ud = (v, eps) => (Math.abs(v) < eps ? "" : v > 0 ? "↑" : "↓");
+  const B = s.Bw * 1e6, Ip = s.Ip * 1e3, Bp = s.Bp * 1e6;
+  ctx.strokeStyle = "rgba(255,255,255,0.12)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(270, y0 + 8); ctx.lineTo(270, y0 + 108); ctx.stroke();
+  cell(26, y0 + 44, "I", s.I.toFixed(1), "A", "", COL.I);
+  cell(26, y0 + 96, "B", Math.abs(B).toFixed(1), "µT", ud(B, 0.05), "rgba(255,174,32,1)");
+  cell(290, y0 + 44, "I′", Math.abs(Ip).toFixed(2), "mA", Math.abs(Ip) < 0.01 ? "" : Ip < 0 ? "↻" : "↺", COL.Ip);
+  cell(290, y0 + 96, "B′", Math.abs(Bp).toFixed(3), "µT", ud(Bp, 0.0002), COL.ind);
+}
+function renderReel() {
+  const S = SC[4], phi = (2 * Math.PI * (((wall % REEL_PER) + REEL_PER) % REEL_PER)) / REEL_PER, st = { phi, tau: wall }, s = PH.at(phi);
+  advance(S, st, s);
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, W, H);
+  const k = W / 540;                                               // designed at 540 x 960 (9:16)
+  ctx.save(); ctx.scale(k, k); const W0 = W, H0 = H, UW0 = UW; W = 540; H = 960; UW = 540;
+  PS = 540 / 5.6; PCX = 1.8 * PS + 1; PCY = 300;                  // the slice spans the full width
+  ctx.save(); ctx.beginPath(); ctx.rect(0, 0, 540, 612); ctx.clip(); drawWireScene(s, S);
+  const fg = ctx.createLinearGradient(0, 540, 0, 612); fg.addColorStop(0, "rgba(6,8,12,0)"); fg.addColorStop(1, "rgba(6,8,12,1)");
+  ctx.fillStyle = fg; ctx.fillRect(0, 540, 540, 72); ctx.restore();   // the field fades out above the river
+  if (RO) drawReadouts(s, 640); else drawPipe(s, S, 0, W, 668);   // readouts, or the river edge to edge
+  drawGraph(S, phi, W - 24); ctx.drawImage($("gv"), 12, 790, W - 24, 150);
+  W = W0; H = H0; UW = UW0; ctx.restore();
+}
+function render() {
+  if (REEL) return renderReel();
+  const S = SC[si], st = stateAt(S, wall), s = PH.at(st.phi, S.dc);
+  advance(S, st, s);
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, W, H);
+  const top = 172, bot = Math.max(top + 200, BANDTOP - 24), split = 0.6 * UW;
+  PS = Math.min((bot - top) / 5.75, (split - 50) / 5.75); PCX = 35 + 1.85 * PS; PCY = top + 2.7 * PS;
+  drawWireScene(s, S);
+  drawPipe(s, S, split + 20, UW - 30, Math.max(top + 140, PCY - 0.1 * PS));
+  drawGraph(S, st.phi); cards(S, s);
+}
+
+// ---------- rail, steps ----------
+function renderEq() { const S = SC[si]; $("eqTitle").textContent = S.eqT; if (window.katex) katex.render(S.eq, $("eqBody"), { displayMode: true, throwOnError: false }); }
+window.renderEq = renderEq;
+function keyHTML() {
+  const row = (sw, txt) => `<div class="keyrow">${sw}<span>${txt}</span></div>`;
+  return row(`<i class="dot" style="background:${COL.I}"></i>`, "current I in the wire (and the water's flow)")
+    + row(`<i style="border-color:#ffae20"></i>`, "the wire's B: each circle is one field strength (brighter = stronger); a bigger current pushes them outward")
+    + row(`<i class="dot" style="background:${COL.Ip}"></i>`, "the loop's current I′")
+    + row(`<i style="border-color:${COL.ind}"></i>`, "B′, the loop's own field: each line carries the same flux, so the lines spread out as I′ grows and pull back into the wire as it falls (and the wheel's push) (enlarged: about 0.4 % of B here)")
+    + row(`<i class="dot" style="background:#fff"></i>`, "probe: a fixed point at the loop's centre. It never moves; its reading rises, falls and flips with I")
+    + `<div class="hint" style="margin:8px 0 0">10.0 A peak at 60 Hz · loop radius 5.00 cm, centre 10.0 cm from the wire · loop resistance 0.010 Ω</div>`;
+}
+function syncRail() { $("pVal").textContent = per + " s / cycle"; $("ovText").innerHTML = SC[si].body(); }
+function setScene(i, w = 0) {
+  si = Math.max(0, Math.min(SC.length - 1, i)); wall = w; const S = SC[si];
+  $("modeLine").textContent = `Step ${si + 1} · ${S.name}`;
+  $("gpStep").textContent = `STEP ${si + 1} / ${SC.length}`; $("gpName").textContent = S.name.toUpperCase(); $("gpHead").textContent = S.head;
+  $("bBack").disabled = si === 0; $("bNext").disabled = si === SC.length - 1;
+  [...$("seg").children].forEach((e, j) => e.classList.toggle("on", j === si));
+  $("key").innerHTML = keyHTML(); renderEq(); syncRail();
+}
+SC.forEach((S, j) => { const e = document.createElement("button"); e.className = "seg-btn"; e.textContent = j + 1; e.title = S.name; e.onclick = () => setScene(j); $("seg").appendChild(e); });
+$("bNext").onclick = () => setScene(si + 1); $("bBack").onclick = () => setScene(si - 1);
+$("bReplay").onclick = () => setScene(si); $("bPause").onclick = () => { paused = !paused; $("bPause").textContent = paused ? "PLAY" : "PAUSE"; };
+$("pIn").oninput = (e) => { per = +e.target.value; syncRail(); };
+addEventListener("keydown", (e) => {
+  if (e.target.tagName === "INPUT") return;
+  if (e.key === "ArrowRight" || e.key === "PageDown") setScene(si + 1);
+  else if (e.key === "ArrowLeft" || e.key === "PageUp") setScene(si - 1);
+  else if (e.key === " ") { e.preventDefault(); $("bPause").click(); }
+  else if (e.key === "r" || e.key === "R") setScene(si);
+});
+addEventListener("resize", resize);
+resize(); setScene(0); requestAnimationFrame(() => resize());
+window.__lenz = { PH, LOOPF, lpsiSegs: (L) => { const out = []; LPSI.contour(L, (a, b, c, d) => out.push([a, b, c, d])); return out; }, lpsi: { dPsi: LPSI.dPsi, max: LPSI.max, NL: LPSI.NL }, renderAt: (t) => { wall = t; render(); }, go: (i, w) => { setScene(i, w); render(); }, pause: (p) => { paused = p; }, state: () => { const S = SC[si], st = stateAt(S, wall); return { st, s: PH.at(st.phi, S.dc) }; }, dims: () => ({ W, H, UW, BANDTOP }) };
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
