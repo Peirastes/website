@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Rail Lab — PSE-II</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Inter:wght@300;400;500;600;700&family=Orbitron:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" onload="window._katexReady=true;window.renderEq&&window.renderEq()"></script>
+<style>
+/* Shell, chrome, rail, slider and readout vocabulary from the canon (capacitor_lab.html = clone parent;
+   module tabs sw(), usableCX, KaTeX chips from optics-lab; band + graph cards as in the Ch 28 siblings). */
+:root{
+  --gold:#ffae20;--gold-soft:rgba(255,174,32,.72);--gold-faint:rgba(255,174,32,.28);--gold-glow:rgba(255,174,32,.45);
+  --cyan:#7dd6ff;--cyan-soft:rgba(125,214,255,.65);--cyan-faint:rgba(125,214,255,.22);--cyan-glow:rgba(125,214,255,.30);
+  --red:#e05040;--void:#06080c;
+  --glass-bg:rgba(10,14,22,.42);--glass-border:rgba(255,255,255,.10);--glass-blur:blur(22px) saturate(1.4);
+  --glass-shadow:0 10px 28px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.06);
+  --card-bg:rgba(6,10,18,.55);--card-border:rgba(255,255,255,.07);
+  --text:#e8e8e8;--text-dim:#8a8a8a;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{background:radial-gradient(ellipse at 45% 40%,#0a0e16 0%,#06080c 55%,#04060a 100%);color:var(--text);font-family:'Inter',system-ui,sans-serif;height:100vh;overflow:hidden;-webkit-font-smoothing:antialiased}
+#world{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0}
+.cin-grain{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.04;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)' opacity='0.6'/></svg>");mix-blend-mode:overlay}
+
+/* ── cinematic chrome ── */
+.cin-flank{position:fixed;top:max(1.6rem,env(safe-area-inset-top,0px) + .6rem);z-index:100;display:flex;flex-direction:column;gap:.4rem;opacity:0;transform:translateY(-8px);animation:cin-fi 700ms ease 250ms forwards}
+.cin-flank--left{left:max(1.6rem,env(safe-area-inset-left,0px) + .6rem);align-items:flex-start}
+.cin-wordmark{font-family:'Cinzel',serif;font-size:.78rem;font-weight:600;letter-spacing:.28em;color:var(--gold-soft);text-decoration:none;text-shadow:0 0 8px var(--gold-glow);line-height:1}
+.cin-version{font-family:'Inter',sans-serif;font-size:.56rem;font-weight:500;color:rgba(125,214,255,.55);letter-spacing:.2em;text-transform:uppercase}
+.cin-title{position:fixed;top:max(1.6rem,env(safe-area-inset-top,0px) + .6rem);left:50%;transform:translateX(-50%);text-align:center;z-index:100;pointer-events:none;opacity:0;animation:cin-fic 700ms ease 350ms forwards}
+.cin-title__name{font-family:'Orbitron',sans-serif;font-size:18px;font-weight:700;color:var(--gold);letter-spacing:.24em;text-transform:uppercase;text-shadow:0 0 14px var(--gold-glow),0 0 32px rgba(255,174,32,.18);margin-bottom:4px;line-height:1}
+.cin-title__sub{font-family:'Inter',sans-serif;font-size:9px;font-weight:500;color:var(--cyan-soft);letter-spacing:.22em;text-transform:uppercase}
+.cin-tick{position:fixed;width:16px;height:16px;z-index:99;pointer-events:none;opacity:0;animation:cin-fi 800ms ease 600ms forwards}
+.cin-tick::before,.cin-tick::after{content:'';position:absolute;background:rgba(125,214,255,.45)}
+.cin-tick--tl{top:.9rem;left:.9rem}.cin-tick--tr{top:.9rem;right:.9rem}.cin-tick--bl{bottom:.9rem;left:.9rem}.cin-tick--br{bottom:.9rem;right:.9rem}
+.cin-tick--tl::before{top:0;left:0;width:12px;height:1px}.cin-tick--tl::after{top:0;left:0;width:1px;height:12px}
+.cin-tick--tr::before{top:0;right:0;width:12px;height:1px}.cin-tick--tr::after{top:0;right:0;width:1px;height:12px}
+.cin-tick--bl::before{bottom:0;left:0;width:12px;height:1px}.cin-tick--bl::after{bottom:0;left:0;width:1px;height:12px}
+.cin-tick--br::before{bottom:0;right:0;width:12px;height:1px}.cin-tick--br::after{bottom:0;right:0;width:1px;height:12px}
+.cin-hints{position:fixed;bottom:max(1.6rem,env(safe-area-inset-bottom,0px) + .6rem);right:calc(1.6rem + 16px);z-index:100;display:flex;gap:.35rem;font-family:'Share Tech Mono',monospace;font-size:.62rem;letter-spacing:.1em;color:rgba(180,180,180,.45);text-transform:uppercase;opacity:0;animation:cin-fi 800ms ease 750ms forwards}
+.cin-hints kbd{background:rgba(125,214,255,.06);border:1px solid var(--cyan-faint);border-radius:2px;padding:1px 5px;margin-right:.3rem;color:var(--cyan);font-size:.58rem}
+@keyframes cin-fi{0%{opacity:0;transform:translateY(-8px)}100%{opacity:1;transform:translateY(0)}}
+@keyframes cin-fic{0%{opacity:0;transform:translate(-50%,-8px)}100%{opacity:1;transform:translate(-50%,0)}}
+
+/* ── layout: the world is the full-bleed canvas; title, readouts and rail float over it ── */
+.main-grid{position:fixed;top:5.5rem;left:1.6rem;right:1.6rem;bottom:1.6rem;z-index:5;pointer-events:none;animation:appfade 1100ms ease 200ms backwards}
+.main-grid > *{pointer-events:auto}
+@keyframes appfade{0%{opacity:0}100%{opacity:1}}
+.app-title{position:absolute;top:6px;left:9px;pointer-events:none}
+.app-title::before,.cin-title::before{content:'';position:absolute;inset:-28px -46px;z-index:-1;background:radial-gradient(ellipse at 50% 50%,rgba(6,8,12,.92) 35%,rgba(6,8,12,0) 72%)}
+.app-title__name{font-family:'Orbitron',sans-serif;font-size:23px;font-weight:700;color:var(--gold);letter-spacing:.14em;text-transform:uppercase;text-shadow:0 0 14px var(--gold-glow),0 0 34px rgba(255,174,32,.18);line-height:1}
+.app-title__mode{font-family:'Orbitron',sans-serif;font-size:11.5px;font-weight:600;color:var(--cyan);letter-spacing:.16em;text-transform:uppercase;text-shadow:0 0 8px var(--cyan-glow);margin-top:7px}
+.app-title__scope{font-family:'Share Tech Mono',monospace;font-size:9.5px;color:var(--text-dim);letter-spacing:.18em;text-transform:uppercase;margin-top:5px}
+
+.cap-rail{position:absolute;top:16px;right:16px;max-height:calc(100% - 32px);width:300px;display:flex;flex-direction:column;gap:8px;z-index:10}
+.control-panel{position:relative;width:100%;min-height:0;background:var(--glass-bg);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);border:1px solid var(--glass-border);border-radius:8px;box-shadow:var(--glass-shadow);padding:14px 16px 14px;overflow-y:auto;flex:0 0 auto}
+.info-frame{flex:0 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;background:var(--glass-bg);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);border:1px solid var(--glass-border);border-radius:8px;box-shadow:var(--glass-shadow);padding:13px 15px 14px}
+.info-frame > *{flex-shrink:0}
+.mode-desc{padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid var(--glass-border)}
+.md-title{font-family:'Orbitron',sans-serif;font-size:10px;font-weight:700;color:var(--gold);letter-spacing:.16em;text-transform:uppercase;text-shadow:0 0 6px var(--gold-glow);margin-bottom:6px}
+.md-text{font-family:'Inter',sans-serif;font-size:12.5px;line-height:1.5;color:rgba(230,230,230,.78)}
+.md-text b{color:#fff;font-weight:600}
+.md-text p+p{margin-top:6px}
+.md-note{font-size:11.5px;color:rgba(230,230,230,.62);font-style:italic}
+.eq-card{padding:1px 0 2px;text-align:center;overflow-x:auto;overflow-y:hidden;margin-bottom:9px}
+.eq-l{font-family:'Orbitron',sans-serif;font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);text-shadow:0 0 6px var(--gold-glow);margin-bottom:5px;padding-bottom:4px;border-bottom:1px solid var(--gold-faint);text-align:left}
+.eq-card .katex{font-size:15px}.eq-card .katex-display{margin:0;overflow:visible}
+.keyrow{font-family:'Inter',sans-serif;font-size:11px;color:rgba(230,230,230,.7);display:flex;align-items:center;gap:8px;margin:4px 0}
+.keyrow i{flex:0 0 22px;height:0;border-top:2.5px solid;font-style:normal}
+.keyrow i.dot{flex:0 0 10px;height:10px;border:none;border-radius:50%}
+.keyrow i.sym{flex:0 0 22px;height:auto;border:none;text-align:center;font-style:normal;font-size:14px;line-height:1}
+.keysec{margin-top:2px}
+
+/* module tabs — optics-lab .tab vocabulary (sw() switches them) */
+.module-tab-row{display:flex;gap:4px;margin-bottom:10px}
+.tab{background:linear-gradient(180deg,rgba(20,26,36,.78) 0%,rgba(8,12,18,.88) 100%);border:1px solid rgba(255,255,255,.08);border-left:2px solid transparent;border-radius:3px;color:rgba(220,220,220,.62);font-family:'Inter',sans-serif;font-size:10px;font-weight:500;padding:7px 7px 6px;cursor:pointer;transition:all .14s ease;letter-spacing:.06em;flex:1;text-align:left;text-transform:uppercase;box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 1px 2px rgba(0,0,0,.3);line-height:1.25}
+.tab small{display:block;font-size:8.5px;letter-spacing:.04em;text-transform:none;opacity:.75;margin-top:2px}
+.tab:hover{color:var(--cyan);background:linear-gradient(180deg,rgba(125,214,255,.08) 0%,rgba(8,12,18,.85) 100%);border-color:rgba(125,214,255,.30)}
+.tab.on{background:linear-gradient(180deg,rgba(255,174,32,.20) 0%,rgba(160,104,32,.10) 100%);border-color:rgba(255,174,32,.40);border-left:2px solid var(--gold);color:var(--gold);text-shadow:0 0 4px var(--gold-glow);box-shadow:inset 0 1px 4px rgba(0,0,0,.35),inset 0 0 0 1px rgba(255,174,32,.20),0 0 8px rgba(255,174,32,.15)}
+.seg{display:flex;gap:5px;margin-bottom:10px}
+.seg-btn{flex:1;text-align:center;font-family:'Orbitron',sans-serif;font-size:9px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding:6px 2px;border-radius:4px;cursor:pointer;border:1px solid rgba(255,255,255,.08);background:linear-gradient(180deg,rgba(20,26,36,.78),rgba(8,12,18,.88));color:rgba(220,220,220,.55);transition:all .14s}
+.seg-btn:hover{color:var(--cyan);border-color:var(--cyan-faint)}
+.seg-btn.on{border-color:var(--gold-faint);color:var(--gold);text-shadow:0 0 6px var(--gold-glow);background:linear-gradient(180deg,rgba(255,174,32,.18),rgba(160,104,32,.08))}
+.section-label{font-family:'Orbitron',sans-serif;font-size:10px;font-weight:700;color:var(--gold);letter-spacing:.2em;text-transform:uppercase;text-shadow:0 0 6px var(--gold-glow);display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.section-label small{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--text-dim);letter-spacing:.04em;text-shadow:none;font-weight:400}
+
+/* sliders — recessed channel + amber-thumbed nub (optics-lab) */
+.slider-row{display:flex;align-items:center;gap:8px;margin-bottom:5px}
+.slider-row .sl{font-family:'Inter',sans-serif;font-size:10.5px;color:var(--text-dim);letter-spacing:.04em;white-space:nowrap;min-width:78px;font-weight:500}
+.slider-row input[type=range]{flex:1;min-width:0;-webkit-appearance:none;appearance:none;height:4px;background:rgba(4,6,10,.85);border:1px solid rgba(255,174,32,.20);border-radius:2px;outline:none;cursor:pointer}
+.slider-row input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:12px;height:12px;border-radius:50%;background:var(--gold);border:1px solid #ffd080;box-shadow:0 0 6px var(--gold-glow);cursor:pointer}
+.slider-row input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:var(--gold);border:1px solid #ffd080;box-shadow:0 0 6px var(--gold-glow);cursor:pointer}
+.slider-row .sv{font-size:12px;color:var(--cyan);text-shadow:0 0 5px var(--cyan-glow);font-family:'Share Tech Mono',monospace;min-width:70px;text-align:left;white-space:nowrap}
+.hint{font-family:'Share Tech Mono',monospace;font-size:9.5px;color:var(--text-dim);letter-spacing:.03em;margin:2px 0 8px;line-height:1.45}
+.btn-row{display:flex;gap:6px;margin-top:9px}
+.act{flex:1 1 0;font-family:'Orbitron',sans-serif;font-size:9.5px;font-weight:600;letter-spacing:.12em;padding:7px 4px;border-radius:4px;cursor:pointer;border:1px solid rgba(255,255,255,.08);background:linear-gradient(180deg,rgba(20,26,36,.78),rgba(8,12,18,.88));color:rgba(220,220,220,.62);box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 1px 2px rgba(0,0,0,.3);transition:all .14s}
+.act:hover{color:var(--cyan);border-color:rgba(125,214,255,.30);box-shadow:inset 0 1px 0 rgba(125,214,255,.15),0 0 8px rgba(125,214,255,.30)}
+
+/* readouts: bottom-left of the world, floating on the void at the canonical inset */
+.readout-band{position:absolute;left:9px;bottom:9px;display:flex;flex-direction:column;gap:6px}
+.readout-band .section-label{margin-bottom:0;text-shadow:0 0 6px var(--gold-glow),0 0 3px #06080c,0 0 6px #06080c}
+.band-row{display:flex;gap:8px;align-items:flex-start}
+.col1{display:flex;flex-direction:column;gap:6px}
+.chips{display:grid;grid-template-columns:repeat(3,122px);gap:6px}
+.card{background:rgba(6,10,18,.82);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--card-border);border-radius:4px;padding:7px 6px;box-shadow:inset 0 1px 3px rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;min-width:0;overflow:hidden;height:34px}
+.card-v{font-family:'Share Tech Mono',monospace;font-size:13px;white-space:nowrap;text-shadow:0 0 5px currentColor}
+.card-v .katex{font-size:13px}
+.gcard{background:rgba(6,10,18,.88);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--card-border);border-radius:4px;box-shadow:inset 0 1px 3px rgba(0,0,0,.5);padding:5px}
+.gcard canvas{display:block}
+
+html.embed .cin-flank,html.embed .cin-title,html.embed .cin-tick,html.embed .cin-grain,html.embed .cin-hints{display:none !important}
+html.embed .main-grid{top:1.6rem !important}
+.control-panel::-webkit-scrollbar,.info-frame::-webkit-scrollbar{width:8px}
+.control-panel::-webkit-scrollbar-track,.info-frame::-webkit-scrollbar-track{background:linear-gradient(90deg,rgba(0,0,0,.45) 0%,rgba(4,6,10,.65) 25%,rgba(4,6,10,.65) 75%,rgba(0,0,0,.45) 100%);border-radius:4px;box-shadow:inset 1px 0 3px rgba(0,0,0,.55),inset -1px 0 3px rgba(0,0,0,.55),inset 0 2px 4px rgba(0,0,0,.35);margin:4px 0}
+.control-panel::-webkit-scrollbar-thumb,.info-frame::-webkit-scrollbar-thumb{border-radius:4px;background:rgba(40,52,68,.6);border-left:1px solid rgba(125,214,255,.10);border-right:1px solid rgba(255,174,32,.22);border-top:1px solid rgba(255,255,255,.14);border-bottom:.5px solid rgba(0,0,0,.22);box-shadow:0 1px 4px rgba(0,0,0,.4),inset 2px 0 4px rgba(125,214,255,.04),inset -2px 0 4px rgba(255,174,32,.08),inset 0 1px 0 rgba(255,255,255,.10),inset 0 -1px 0 rgba(0,0,0,.15)}
+.control-panel::-webkit-scrollbar-thumb:hover,.info-frame::-webkit-scrollbar-thumb:hover{background:rgba(50,64,82,.7);border-left-color:rgba(125,214,255,.18);border-right-color:rgba(255,174,32,.38);border-top-color:rgba(255,255,255,.22)}
+@supports (-moz-appearance:none){.control-panel,.info-frame{scrollbar-width:thin;scrollbar-color:rgba(125,214,255,.45) rgba(4,6,10,.6)}}
+</style>
+<script>{const q=new URLSearchParams(location.search);if(q.has('embed'))document.documentElement.classList.add('embed');}</script>
+</head>
+<body>
+<canvas id="world"></canvas>
+<div class="cin-grain" aria-hidden="true"></div>
+<div class="cin-flank cin-flank--left"><span class="cin-wordmark">PEIRASTES</span><span class="cin-version">v3.5</span></div>
+<div class="cin-title"><div class="cin-title__name">Rail Lab</div><div class="cin-title__sub">A rod on rails: brake, motor, fall · PSE-II</div></div>
+<div class="cin-tick cin-tick--tl"></div><div class="cin-tick cin-tick--tr"></div><div class="cin-tick cin-tick--bl"></div><div class="cin-tick cin-tick--br"></div>
+
+<div class="main-grid">
+  <div class="app-title" id="appTitle">
+    <div class="app-title__name">Rail Lab</div>
+    <div class="app-title__mode" id="modeLine"></div>
+    <div class="app-title__scope">PSE-II &bull; Ch 29 &bull; Induction</div>
+  </div>
+
+  <div class="readout-band" id="rband">
+    <div class="section-label"><span id="bandHead">Rod &amp; Circuit, Live</span> <small id="bandSub"></small></div>
+    <div class="band-row">
+      <div class="col1">
+        <div class="chips" id="chips"></div>
+        <div class="gcard" id="ecard"><canvas id="ge"></canvas></div>
+      </div>
+      <div class="gcard" id="cvw"><canvas id="gv"></canvas></div>
+      <div class="gcard" id="ciw"><canvas id="gi"></canvas></div>
+    </div>
+  </div>
+
+  <div class="cap-rail" id="rail">
+    <div class="control-panel">
+      <div class="section-label">Module</div>
+      <div class="module-tab-row" role="tablist">
+        <button class="tab on" id="t-br" onclick="sw('br')">Brake<small>generator</small></button>
+        <button class="tab" id="t-mo" onclick="sw('mo')">Motor<small>rail &ldquo;gun&rdquo;</small></button>
+        <button class="tab" id="t-fa" onclick="sw('fa')">Falling<small>on its side</small></button>
+      </div>
+      <div class="seg" id="subSeg"></div>
+      <div class="section-label">Controls</div>
+      <div id="sliders"></div>
+      <div class="btn-row" id="btnRow"><button class="act" id="bPlay">PAUSE</button><button class="act" id="bReset">&#8634; RESET</button></div>
+    </div>
+    <div class="info-frame">
+      <div class="mode-desc"><div class="md-title">Overview</div><div class="md-text" id="ovText"></div></div>
+      <div id="eqs"></div>
+      <div class="keysec"><div class="eq-l">Key</div><div id="key"></div></div>
+    </div>
+  </div>
+</div>
+<div class="cin-hints"><span><kbd>&larr;</kbd><kbd>&rarr;</kbd>Modules</span><span><kbd>Space</kbd>Pause</span><span><kbd>R</kbd>Reset</span></div>
+
+<script>
+"use strict";
+// PHYSICS-BEGIN
+// A rod (mass m, length L = the rail spacing) slides without friction on two rails joined through a resistor R
+// (and, in the motor, a battery of EMF eps). Uniform B into the page. s = the rod's position along the rails,
+// v = ds/dt, + = "forward" (away from the resistor end). I is counted + in the battery's driving sense (clockwise
+// as drawn), which is the sense whose force I L x B points forward.
+//   I = (eps - B L v) / R,        F_B = I L B (signed, + = forward),        m dv/dt = F_B + F_push
+//   -> m dv/dt = (eps - B L v) B L / R + F_push
+// Linear in v, so for constant drive it has the exact solution v(t) = v_inf + (v0 - v_inf) e^(-t/tau),
+//   tau = m R / (B^2 L^2),   v_inf = eps/(B L) + F_push R / (B^2 L^2).
+// step() advances by that exact exponential and integrates the energy books exactly over the step:
+//   W_push = F_push * integral(v dt),  W_batt = eps * integral(I dt),  Q = integral(I^2 R dt),  dK = (1/2) m (v1^2 - v0^2).
+const PH = (() => {
+  const g = 9.80;
+  const k = (p) => (p.B * p.B * p.L * p.L) / p.R;                        // magnetic drag per unit speed, N per (m/s)
+  const tau = (p) => p.m / k(p);
+  const vInf = (p) => (p.eps * p.B * p.L / p.R + p.F) / k(p);
+  const current = (p, v) => (p.eps - p.B * p.L * v) / p.R;
+  const fMag = (p, v) => current(p, v) * p.B * p.L;
+  const accel = (p, v) => (fMag(p, v) + p.F) / p.m;
+  function step(st, h, p) {
+    if (!(h > 0)) return st;
+    const T = tau(p), vi = vInf(p), d = st.v - vi, e1 = Math.exp(-h / T), e2 = e1 * e1;
+    const intV = vi * h + d * T * (1 - e1);                                 // integral of v dt
+    const a = p.eps - p.B * p.L * vi, b = -p.B * p.L * d;                    // I R = a + b e^(-t/T)
+    const intU = a * h + b * T * (1 - e1);
+    const intU2 = a * a * h + 2 * a * b * T * (1 - e1) + 0.5 * b * b * T * (1 - e2);
+    const v1 = vi + d * e1;
+    st.Wf += p.F * intV; st.Wb += (p.eps * intU) / p.R; st.Q += intU2 / p.R;
+    st.dK += 0.5 * p.m * (v1 * v1 - st.v * st.v);
+    st.x += intV; st.v = v1; st.t += h;
+    return st;
+  }
+  const fresh = (v0) => ({ t: 0, x: 0, v: v0, Wf: 0, Wb: 0, Q: 0, dK: 0 });
+  return { g, k, tau, vInf, current, fMag, accel, step, fresh };
+})();
+// The copper pipe as a stack of coaxial rings. A magnet of dipole moment m points DOWN (N pole down) and falls at v.
+// z = the ring's height above the magnet's centre (m); while the magnet falls, dz/dt = +v.
+// Exact on-axis dipole flux through a coaxial ring of radius a, counted + downward (along the magnet's moment):
+//   Phi(z) = (mu0 m / 2) a^2 / (a^2 + z^2)^(3/2)
+// Ring EMF, counted + in the sense whose own field points DOWN (clockwise seen from above):
+//   EMF = -dPhi/dt = -(dPhi/dz) v = 3 (mu0 m / 2) a^2 z v / (a^2 + z^2)^(5/2)
+// so a ring above the magnet (z > 0, flux falling) gets EMF > 0 (B down: pulls the magnet back) and a ring below
+// (z < 0, flux rising) gets EMF < 0 (B up: pushes it back). Lenz, both ways.
+const RING = (() => {
+  const mu0 = 4e-7 * Math.PI;
+  const flux = (z, m, a) => (mu0 * m / 2) * a * a / Math.pow(a * a + z * z, 1.5);
+  const dflux = (z, m, a) => -3 * (mu0 * m / 2) * a * a * z / Math.pow(a * a + z * z, 2.5);
+  const emf = (z, v, m, a) => -dflux(z, m, a) * v;
+  const emfMax = (v, m, a) => emf(a / 2, v, m, a);                  // |EMF| peaks at z = +/- a/2
+  return { mu0, flux, dflux, emf, emfMax };
+})();
+// PHYSICS-END
+
+const cv = document.getElementById("world"), ctx = cv.getContext("2d");
+const $ = (id) => document.getElementById(id);
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const COL = { I: "#ff3b30", Iup: "#4da3ff", B: "#ffae20", Bf: "rgba(255,174,32,0.26)", F: "#46e08a", v: "#f4fbff", vg: "#5ee6d0", emf: "#7dd6ff",
+  heat: "#ff7a45", rail: "rgba(196,204,216,0.9)", rod: "#d9934e", text: "rgba(232,232,232,0.92)", dim: "rgba(232,232,232,0.55)" };
+const VOID_INSET = 35;
+
+// ---------- per-module settings ----------
+const TABS = ["br", "mo", "fa"];
+const DEF = {
+  br: { B: 0.8, L: 0.4, R: 2, m: 0.1, F: 0.5, v0: 5, rate: 1, sub: "pull" },
+  mo: { B: 0.8, L: 0.4, R: 2, m: 0.1, eps: 1.6, rate: 1 },
+  fa: { B: 0.8, L: 0.4, R: 2, m: 0.01, rate: 0.25, sub: "rod", prate: 0.1 },
+};
+const PAR = JSON.parse(JSON.stringify(DEF));
+const SUBS = { br: [["pull", "Steady pull"], ["shove", "Shove &amp; let go"]], fa: [["rod", "Rod"], ["pipe", "Copper pipe"]] };
+// the chapter's magnet-in-a-copper-pipe example (qualitative view)
+const PIPE = { m: 0.005, vt: 0.1,
+  mom: 0.6, a: 0.010, n: 9 };   // illustrative: a 5 g NdFeB disc has m ~ 0.6 A·m^2; ring (pipe) radius 1.0 cm
+
+let cur = "br", st = PH.fresh(0), hist = [], tw = 10, playing = true, last = performance.now();
+let W = 0, H = 0, DPR = 1, UW = 0, BANDTOP = 0, TITLEB = 0, chargePhase = 0, pipeT = 0, pipeSel = 4, chipClock = 0;
+const isPipe = () => cur === "fa" && PAR.fa.sub === "pipe";
+
+// the physical parameters for the active module
+function phys() {
+  const P = PAR[cur];
+  return { B: P.B, L: P.L, R: P.R, m: P.m,
+    eps: cur === "mo" ? P.eps : 0,
+    F: cur === "br" ? (P.sub === "pull" ? P.F : 0) : cur === "fa" ? P.m * PH.g : 0 };
+}
+const startV = () => (cur === "br" && PAR.br.sub === "shove" ? PAR.br.v0 : 0);
+// displayed current sign: the motor counts + in the battery's sense (clockwise); brake and fall count + in the
+// induced sense (counterclockwise), so the plotted current is positive in every module's natural run.
+const iSign = () => (cur === "mo" ? 1 : -1);
+// scales for arrows and moving charges, fixed per run so lengths compare over time
+function refs(p) {
+  const vi = PH.vInf(p), v0 = startV();
+  const vref = Math.max(Math.abs(vi), Math.abs(v0), 1e-6);
+  const I0 = Math.abs(PH.current(p, v0)), Ii = Math.abs(PH.current(p, vi));
+  const Iref = Math.max(I0, Ii, 1e-9);
+  const Fref = Math.max(Math.abs(p.F), Iref * p.B * p.L, 1e-9);
+  return { vref, Iref, Fref };
+}
+
+function resetRun() {
+  if (isPipe()) pipeT = pipeStartT(pipeGeo());
+  st = PH.fresh(startV()); hist = []; chargePhase = 0;
+  tw = Math.max(6 * PH.tau(phys()), 0.5);
+  pushHist(); chipClock = 0;
+}
+function pushHist() { const p = phys(); hist.push([st.t, st.v, iSign() * PH.current(p, st.v)]); }
+
+// ---------- canvas ----------
+function resize() {
+  DPR = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight;
+  cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+  layoutBand();
+}
+// usableCX (optics-lab): the world's x-centre is between the frame's left edge and the rail's left edge
+function usableCX() { return UW / 2; }
+function measure() {
+  const r = $("rail").getBoundingClientRect(); UW = r.left > 200 && r.left < W ? r.left : W;
+  BANDTOP = $("rband").getBoundingClientRect().top || H - 220;
+  TITLEB = $("appTitle").getBoundingClientRect().bottom || 120;
+}
+function layoutBand() {
+  measure();
+  const pipe = isPipe();
+  $("ecard").style.display = pipe ? "none" : "";
+  const c1 = $("chips").getBoundingClientRect().width || 378;
+  const eh = 62, gh = 34 * 2 + 6 + 6 + eh + 10 - 10;              // charts stand level with chips + energy card
+  sizeCanvas($("ge"), c1 - 10, eh);
+  // band = chips column + two graph cards (5px padding + 1px border each side) + two 8px gaps; keep it 26px clear of the rail
+  const avail = UW - VOID_INSET - 26 - c1 - 16 - 24;
+  const gw = Math.round(clamp(avail / 2, 150, 330));
+  sizeCanvas($("gv"), gw, gh); sizeCanvas($("gi"), gw, gh);
+  measure();
+}
+function sizeCanvas(c, w, h) {
+  w = Math.round(w); h = Math.round(h);
+  if (c.width !== w * DPR || c.height !== h * DPR) { c.width = w * DPR; c.height = h * DPR; c.style.width = w + "px"; c.style.height = h + "px"; }
+}
+
+// ---------- drawing helpers ----------
+function label(txt, x, y, col, align = "left", size = 13.5, weight = 600) {
+  ctx.font = `${weight} ${size}px Inter, system-ui, sans-serif`; const w = ctx.measureText(txt).width;
+  let X = align === "center" ? x - w / 2 : align === "right" ? x - w : x;
+  X = Math.max(VOID_INSET, Math.min(UW - w - 12, X));
+  ctx.lineWidth = 4; ctx.strokeStyle = "rgba(6,8,12,0.92)"; ctx.lineJoin = "round"; ctx.strokeText(txt, X, y);
+  ctx.fillStyle = col; ctx.fillText(txt, X, y);
+  return w;
+}
+function head(x, y, ang, col, h = 10) {
+  ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(x + h * Math.cos(ang), y + h * Math.sin(ang));
+  ctx.lineTo(x + h * Math.cos(ang + 2.5), y + h * Math.sin(ang + 2.5)); ctx.lineTo(x + h * Math.cos(ang - 2.5), y + h * Math.sin(ang - 2.5)); ctx.closePath(); ctx.fill();
+}
+function arrow(x0, y0, x1, y1, col, wdt = 3.5, glow = 10, dash = null) {
+  const len = Math.hypot(x1 - x0, y1 - y0); if (len < 2) return;
+  const ang = Math.atan2(y1 - y0, x1 - x0), hs = 6 + 2 * wdt;
+  ctx.shadowColor = col; ctx.shadowBlur = glow; ctx.strokeStyle = col; ctx.lineWidth = wdt; ctx.lineCap = "round";
+  if (dash) ctx.setLineDash(dash);
+  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1 - Math.cos(ang) * hs * 0.6, y1 - Math.sin(ang) * hs * 0.6); ctx.stroke();
+  ctx.setLineDash([]); head(x1, y1, ang, col, hs); ctx.shadowBlur = 0;
+}
+function crossMark(x, y, r, col) {       // the field into the page
+  ctx.strokeStyle = col; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(x, y, r, 0, 2 * Math.PI); ctx.stroke();
+  const d = r * 0.62; ctx.beginPath(); ctx.moveTo(x - d, y - d); ctx.lineTo(x + d, y + d); ctx.moveTo(x + d, y - d); ctx.lineTo(x - d, y + d); ctx.stroke();
+}
+function dotMark(x, y, r, col) {         // a field out of the page
+  ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, r, 0, 2 * Math.PI); ctx.stroke();
+  ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x, y, r * 0.28, 0, 2 * Math.PI); ctx.fill();
+}
+function region() { return { top: TITLEB + 26, bot: BANDTOP - 24, left: VOID_INSET, right: UW - 26 }; }
+function drawField(R) {
+  const sp = 46;
+  for (let y = R.top + 6; y < R.bot - 4; y += sp) for (let x = R.left + 14; x < R.right; x += sp) crossMark(x, y, 6, COL.Bf);
+  label("B into the page (uniform)", R.right, R.top - 6, "rgba(255,174,32,0.85)", "right", 12.5);
+}
+
+// ---------- the rails ----------
+// (s, w) coordinates: s along the rails from the resistor end, w across from the "first" rail (0) to the second (Lpx).
+// Horizontal layout: s -> screen right, w -> screen down. Falling layout: the same picture turned 90 degrees
+// clockwise (s -> down, w -> left). A rotation keeps clockwise clockwise, so one current convention serves both.
+function geo() {
+  const P = PAR[cur], R = region(), vert = cur === "fa";
+  if (!vert) {
+    const Lpx = clamp(P.L * 320, 56, Math.max(56, R.bot - R.top - 120));
+    const X0 = R.left + 120, Y0 = (R.top + R.bot) / 2 - Lpx / 2 + 6, len = R.right - X0 - 6;
+    return { vert, Lpx, len, X0, Y0, M: (s, w) => [X0 + s, Y0 + w], sStart: 0.2 * len, sCruise: 0.7 * len, D: 4.0 };
+  }
+  const Lpx = clamp(P.L * 420, 56, (R.right - R.left) * 0.42);              // wider than the flat view: more room between labels
+  const Y0 = R.top + 26, X0 = R.left + (R.right - R.left) * 0.42 + Lpx / 2, len = R.bot - Y0 - 4;
+  return { vert, Lpx, len, X0, Y0, M: (s, w) => [X0 - w, Y0 + s], sStart: Math.min(0.34 * len, len - 175), sCruise: Math.min(0.8 * len, len - 105), D: 1.5 };   // cruise leaves room below the rod for the v and mg arrows
+}
+function zigzag(G, s, w0, w1, col) {
+  const n = 6, A = 7; ctx.strokeStyle = col; ctx.lineWidth = 2.2; ctx.lineJoin = "round"; ctx.beginPath();
+  for (let i = 0; i <= n * 2; i++) { const w = w0 + ((w1 - w0) * i) / (n * 2), ds = i === 0 || i === n * 2 ? 0 : (i % 2 ? A : -A); const [X, Y] = G.M(s + ds, w); i ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); }
+  ctx.stroke();
+}
+function segLine(G, s0, w0, s1, w1, col, wdt) {
+  const [a, b] = G.M(s0, w0), [c, d] = G.M(s1, w1); ctx.strokeStyle = col; ctx.lineWidth = wdt; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(a, b); ctx.lineTo(c, d); ctx.stroke();
+}
+// arrow in (s,w) coordinates
+function arrowSW(G, s0, w0, s1, w1, col, wdt, glow, dash) { const [a, b] = G.M(s0, w0), [c, d] = G.M(s1, w1); arrow(a, b, c, d, col, wdt, glow, dash); }
+
+function drawRails(p, rf) {
+  const G = geo(), L = G.Lpx, ppm = (G.sCruise - G.sStart) / G.D;
+  const travel = st.x * ppm, run = G.sCruise - G.sStart;
+  const sRod = G.sStart + clamp(travel, -G.sStart + 10, run), scroll = Math.max(0, travel - run);
+  const sBrk = G.sStart * 0.62, broken = scroll > 1;
+  const I = PH.current(p, st.v), Fb = PH.fMag(p, st.v), Ir = Math.abs(I) / rf.Iref;
+
+  // the enclosed area (the flux the rod sweeps)
+  ctx.fillStyle = "rgba(255,174,32,0.075)"; ctx.beginPath();
+  [[0, 0], [sRod, 0], [sRod, L], [0, L]].forEach(([s, w], i) => { const [X, Y] = G.M(s, w); i ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); }); ctx.fill();
+
+  // the flux through the circuit: B times the enclosed area L·(distance from the resistor end); rising while v > 0
+  {
+    const d = G.sStart / ppm + st.x, phi = p.B * p.L * d, dir = st.v > 1e-9 ? "↑ rising" : st.v < -1e-9 ? "↓ falling" : "steady";
+    const txt = `Φ = BL${G.vert ? "y" : "x"} = ${fmt(phi)} Wb  ${dir}`;
+    if (G.vert) { const [X, Y] = G.M(16, -26); label(txt, X, Y, COL.B, "left", 12.5); }       // right of the right rail, by the resistor
+    else { const [X, Y] = G.M(2, -44); label(txt, X, Y, COL.B, "left", 12.5); }             // above the first rail, clear of the v arrow
+  }
+  // rails
+  for (const w of [0, L]) segLine(G, 0, w, G.len, w, COL.rail, 5);
+  // distance ticks fixed to the rails (they slide back once the view follows the rod)
+  ctx.globalAlpha = 0.55;
+  for (let k = -40; k < 400; k++) {
+    const s = G.sStart + k * 0.5 * ppm - scroll; if (s < (broken ? sBrk + 14 : 6) || s > G.len - 2) continue;
+    const big = k % 2 === 0;
+    segLine(G, s, -7, s, -7 - (big ? 8 : 4), "rgba(200,210,225,0.8)", 1.3); segLine(G, s, L + 7, s, L + 7 + (big ? 8 : 4), "rgba(200,210,225,0.8)", 1.3);
+  }
+  ctx.globalAlpha = 1;
+  // the break: the rails (and the swept area) continue further than the screen shows
+  if (broken) {
+    for (const w of [0, L]) {
+      const [a, b] = G.M(sBrk - 5, w - 11), [c, d] = G.M(sBrk + 5, w + 11);
+      ctx.strokeStyle = "#06080c"; ctx.lineWidth = 9; ctx.beginPath(); ctx.moveTo((a + c) / 2, (b + d) / 2); ctx.lineTo((a + c) / 2, (b + d) / 2); ctx.stroke();
+      ctx.save(); ctx.lineWidth = 1.6; ctx.strokeStyle = "rgba(220,225,235,0.9)";
+      for (const o of [-4, 4]) { const [e, f] = G.M(sBrk + o - 5, w - 10), [g2, h2] = G.M(sBrk + o + 5, w + 10); ctx.beginPath(); ctx.moveTo(e, f); ctx.lineTo(g2, h2); ctx.stroke(); }
+      ctx.restore();
+      const [e, f] = G.M(sBrk - 3, w), [g2, h2] = G.M(sBrk + 3, w); ctx.strokeStyle = "#06080c"; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(e, f); ctx.lineTo(g2, h2); ctx.stroke();
+    }
+    const [X, Y] = G.M(sBrk, L / 2);
+    label("rails continue", X, Y - 2, COL.dim, "center", 11.5, 500);
+    label(`x = ${fmt(st.x)} m`, X, Y + 14, COL.dim, "center", 11.5, 500);
+  }
+
+  // the end of the circuit: resistor (and battery, in the motor)
+  segLine(G, 0, 0, 0, L, "rgba(210,215,225,0.9)", 2.4);
+  const hasBatt = cur === "mo";
+  const rw0 = hasBatt ? 0.56 * L : 0.3 * L, rw1 = hasBatt ? 0.88 * L : 0.7 * L;
+  ctx.strokeStyle = "#06080c"; ctx.lineWidth = 6; { const [a, b] = G.M(0, rw0 + 1), [c, d] = G.M(0, rw1 - 1); ctx.beginPath(); ctx.moveTo(a, b); ctx.lineTo(c, d); ctx.stroke(); }
+  zigzag(G, 0, rw0, rw1, "rgba(235,235,240,0.95)");
+  if (G.vert) { const [X, Y] = G.M(-14, (rw0 + rw1) / 2); label("R", X, Y, COL.text, "center", 14); }
+  else { const [X, Y] = G.M(-16, (rw0 + rw1) / 2); label("R", X, Y + 5, COL.text, "right", 14); }
+  if (hasBatt) {
+    // + plate (long) toward w = 0: the battery drives current up the left side, i.e. clockwise round the loop
+    const wb = 0.24 * L;
+    ctx.strokeStyle = "#06080c"; ctx.lineWidth = 6; { const [a, b] = G.M(0, wb - 2), [c, d] = G.M(0, wb + 10); ctx.beginPath(); ctx.moveTo(a, b); ctx.lineTo(c, d); ctx.stroke(); }
+    segLine(G, -15, wb, 15, wb, "rgba(240,240,245,0.95)", 2.6); segLine(G, -8, wb + 8, 8, wb + 8, "rgba(240,240,245,0.95)", 4.5);
+    { const [X, Y] = G.M(18, wb - 2); label("+", X, Y + 4, COL.text, "left", 13); }
+    { const [X, Y] = G.M(-20, wb + 4); label("ε", X, Y + 5, COL.emf, "right", 16); }
+    // the battery's push: clockwise (up this side)
+    arrowSW(G, -48, wb + 26, -48, wb - 14, COL.emf, 2.2, 6, [5, 4]);
+    { const [, Y] = G.M(0, wb + 48); label("ε drives", VOID_INSET, Y, COL.emf, "left", 11.5); label("clockwise", VOID_INSET, Y + 13, COL.emf, "left", 11.5); }
+  }
+
+  // moving charges (positive-current picture) and the current arrows
+  const per = [[0, 0, sRod, 0], [sRod, 0, sRod, L], [sRod, L, 0, L], [0, L, 0, 0]];   // the clockwise path
+  const lens = per.map(([a, b, c, d]) => Math.hypot(c - a, d - b)), tot = lens.reduce((u, v) => u + v, 0);
+  const show = Ir > 0.02, alpha = clamp(0.25 + 0.75 * Math.sqrt(Ir), 0.25, 1);
+  if (show) {
+    ctx.fillStyle = COL.I; ctx.shadowColor = COL.I; ctx.shadowBlur = 8; ctx.globalAlpha = alpha;
+    const gap = 30, ph = ((chargePhase % gap) + gap) % gap;
+    for (let u = ph; u < tot; u += gap) {
+      let r = u, k = 0; while (k < 3 && r > lens[k]) { r -= lens[k]; k++; }
+      const [a, b, c, d] = per[k], f = lens[k] ? r / lens[k] : 0, s = a + (c - a) * f, w = b + (d - b) * f;
+      if (broken && w !== undefined && (k === 0 || k === 2) && Math.abs(s - sBrk) < 9) continue;
+      const [X, Y] = G.M(s, w); ctx.beginPath(); ctx.arc(X, Y, 3.3, 0, 2 * Math.PI); ctx.fill();
+    }
+    ctx.shadowBlur = 0; ctx.globalAlpha = 1;
+    const dir = Math.sign(I), hs = 9 + 7 * Math.sqrt(clamp(Ir, 0, 1.5));
+    const tip = (s, w, ds, dw) => { const [X, Y] = G.M(s, w), [X2, Y2] = G.M(s + ds, w + dw); ctx.globalAlpha = alpha; ctx.shadowColor = COL.I; ctx.shadowBlur = 8; head(X, Y, Math.atan2(Y2 - Y, X2 - X), COL.I, hs); ctx.shadowBlur = 0; ctx.globalAlpha = 1; };
+    const sMidTop = broken ? (sBrk + sRod) / 2 : sRod / 2;
+    tip(sMidTop, 0, dir, 0); tip(sMidTop, L, -dir, 0);                       // along the rails
+    tip(sRod, 0.3 * L, 0, dir);                                             // on the rod
+    tip(0, hasBatt ? 0.44 * L : 0.16 * L, 0, -dir);                         // through the resistor end
+    // a red arrow beside the rod so the current's direction in the rod reads at a glance
+    // (falling view: kept to the right half, clear of the F arrows on the centre line)
+    const iw0 = G.vert ? 0.1 * L : 0.14 * L, iw1 = G.vert ? 0.36 * L : 0.42 * L;
+    arrowSW(G, sRod - 13, dir > 0 ? iw0 : iw1, sRod - 13, dir > 0 ? iw1 : iw0, COL.I, 3, 10);
+    { const [X, Y] = G.M(sRod - 13, (iw0 + iw1) / 2); label("I", X + (G.vert ? -4 : -16), Y + (G.vert ? -10 : 5), COL.I, "left", 15); }
+    // the motor run backwards: the rod outruns the battery and pushes charge back into it
+    if (cur === "mo" && I < 0) {
+      const [X, Y] = G.M(0, L + 36);
+      label("BLv > ε: the rod drives current back into the battery", X, Y, COL.I, "left", 12.5);
+      label("(regenerative braking)", X, Y + 16, COL.I, "left", 12.5);
+    }
+  } else if (cur === "mo" && st.t > 0) {
+    const [X, Y] = G.M(sRod - 14, 0.3 * L); label("I ≈ 0: ε and BLv cancel", X, Y, COL.I, "right", 12.5);
+  }
+
+  // the rod
+  segLine(G, sRod, -12, sRod, L + 12, COL.rod, 9);
+  segLine(G, sRod, -12, sRod, L + 12, "rgba(255,220,180,0.35)", 2);
+
+  // the field of the induced current, inside the loop (brake and fall): out of the page, against the rising flux
+  if (cur !== "mo" && show) {
+    // falling view: up near the resistor, away from the rail arrowheads (at sRod/2) and the F arrow (centre line)
+    const sM = G.vert ? (broken ? sBrk + 30 : Math.max(26, sRod * 0.24)) : broken ? (sBrk + 16 + sRod) / 2 : sRod * 0.45;
+    const [X, Y] = G.M(sM, G.vert ? 0.76 * L : 0.73 * L);
+    ctx.globalAlpha = alpha; (I < 0 ? dotMark : crossMark)(X, Y, 10, "#ff8f87"); ctx.globalAlpha = 1;
+    const t = I < 0 ? "B from I: out" : "B from I: in";
+    if (G.vert) label(t, G.X0 - L - 14, Y + 5, "#ff8f87", "right", 12); else label(t, X + 16, Y + 5, "#ff8f87", "left", 12);
+  }
+
+  // EMF of the moving rod (cyan, dashed): it drives current counterclockwise when v > 0
+  if (Math.abs(st.v) / rf.vref > 0.02) {
+    const e0 = G.vert ? 0.9 * L : 0.94 * L, e1 = G.vert ? 0.64 * L : 0.62 * L;
+    const sg = Math.sign(st.v), a0 = sg > 0 ? e0 : e1, a1 = sg > 0 ? e1 : e0;
+    ctx.globalAlpha = clamp(0.35 + Math.abs(st.v) / rf.vref, 0.35, 1);
+    arrowSW(G, sRod + 15, a0, sRod + 15, a1, COL.emf, 2.2, 6, [5, 4]);
+    ctx.globalAlpha = 1;
+    const [X, Y] = G.M(sRod + 22, 0.82 * L);
+    if (cur === "mo") { label("BLv (back-EMF)", X + (G.vert ? -4 : 2), Y + (G.vert ? 22 : 0), COL.emf, G.vert ? "right" : "left", 11.5); label("drives counterclockwise", X + (G.vert ? -4 : 2), Y + (G.vert ? 35 : 13), COL.emf, G.vert ? "right" : "left", 11.5); }
+    else if (G.vert) { const [, Ye] = G.M(sRod + 15, 0); label("ε = BLv", G.X0 - L - 14, Ye + 5, COL.emf, "right", 12.5); }   // outside the left rail
+    else label("ε = BLv", X + 2, Y + 4, COL.emf, "left", 12.5);
+  }
+
+  // forces on the rod, along the rails, from its middle
+  const fpx = (F) => (G.vert ? 70 : 85) * F / rf.Fref;
+  if (p.F > 0) {
+    const l = fpx(p.F); arrowSW(G, sRod + 6, 0.5 * L, sRod + 6 + l, 0.5 * L, COL.F, 3.5, 10);
+    const [X, Y] = G.M(sRod + 6 + l, 0.5 * L); label(cur === "fa" ? "mg" : "F (pull)", X + (G.vert ? 10 : 6), Y + (G.vert ? 4 : -9), COL.F, "left", 14);
+  }
+  if (Math.abs(Fb) / rf.Fref > 0.02) {
+    const l = fpx(Fb), off = Fb > 0 ? 6 : -6; arrowSW(G, sRod + off, 0.5 * L, sRod + off + l, 0.5 * L, COL.F, 3.5, 10);
+    const [X, Y] = G.M(sRod + off + l, 0.5 * L);
+    if (G.vert) label("F = ILB", X + 10, Y + 6, COL.F, "left", 14); else if (Fb > 0) label("F = ILB", X, Y - 10, COL.F, "left", 14); else label("F = ILB", X + 4, Y + 22, COL.F, "left", 14);
+  }
+  // velocity, outside the first rail
+  if (Math.abs(st.v) / rf.vref > 0.01) {
+    const l = 90 * st.v / rf.vref, w = -30;
+    ctx.shadowColor = COL.vg; arrowSW(G, sRod, w, sRod + l, w, COL.v, 3, 12);
+    const [X, Y] = G.M(sRod + l, w); label("v", X + (G.vert ? 8 : 6), Y + (G.vert ? 6 : 5), COL.v, "left", 15);
+  }
+}
+// a canvas label with a subscript (v_t and the like)
+function labelSub(base, sub, x, y, col, size = 14, align = "left") {
+  ctx.font = `600 ${size}px Inter, system-ui, sans-serif`; const wb = ctx.measureText(base).width;
+  ctx.font = `600 ${size * 0.72}px Inter, system-ui, sans-serif`; const ws = ctx.measureText(sub).width;
+  const X = align === "right" ? x - wb - ws : x;
+  label(base, X, y, col, "left", size); label(sub, X + wb + 1, y + size * 0.3, col, "left", size * 0.72);
+}
+
+// ---------- the copper pipe: a stack of rings, the magnet falling through at terminal speed ----------
+// The flux and EMF shapes are the exact on-axis dipole results (RING); the magnet's moment and the pipe radius are
+// illustrative. Screen scale: the ring's drawn radius is the pipe radius PIPE.a, so pxpm = rx / a.
+function pipeGeo() {
+  const R = region(), n = PIPE.n;
+  const rx = clamp((R.bot - R.top) * 0.2, 50, 72), ry = 8;
+  const cx = R.left + rx + 80;
+  const y0 = R.top + 26, y1 = R.bot - 12, dy = (y1 - y0) / (n - 1);
+  const ys = Array.from({ length: n }, (_, k) => y0 + k * dy);
+  const pxpm = rx / PIPE.a;
+  const yA = y0 - 1.4 * dy, yB = y1 + 1.4 * dy, span = yB - yA;          // one pass of the magnet's centre, then wrap
+  const T = span / pxpm / PIPE.vt;                                       // that pass, in real seconds at v_t
+  const hm = clamp(dy * 0.95, 22, 34), mw = rx * 0.42;
+  return { R, n, rx, ry, cx, ys, dy, pxpm, yA, yB, span, T, hm, mw };
+}
+const magY = (P, t) => P.yA + ((((t / P.T) % 1) + 1) % 1) * P.span;
+const ringZ = (P, k, ym) => (ym - P.ys[k]) / P.pxpm;                    // the ring's height above the magnet (m)
+const ringAt = (P, k, t) => { const z = ringZ(P, k, magY(P, t)); return { z, phi: RING.flux(z, PIPE.mom, PIPE.a), e: RING.emf(z, PIPE.vt, PIPE.mom, PIPE.a) }; };
+const ringCol = (e) => (e > 0 ? COL.I : COL.Iup);                       // red: current makes B down; blue: B up
+const pipeStartT = (P) => ((P.ys[4] - 1.6 * P.dy - P.yA) / P.span) * P.T;  // the magnet just above the middle ring
+function drawPipe() {
+  const P = pipeGeo(), R = P.R, cx = P.cx, rx = P.rx, ry = P.ry, ym = magY(P, pipeT);
+  const eMax = RING.emfMax(PIPE.vt, PIPE.mom, PIPE.a), fMax = RING.flux(0, PIPE.mom, PIPE.a);
+  const rings = P.ys.map((y, k) => ({ y, ...ringAt(P, k, pipeT) }));
+  // the pipe wall, cut away
+  ctx.strokeStyle = "rgba(230,150,95,0.30)"; ctx.lineWidth = 2;
+  for (const sx of [-1, 1]) { ctx.beginPath(); ctx.moveTo(cx + sx * rx, R.top - 6); ctx.lineTo(cx + sx * rx, R.bot + 6); ctx.stroke(); }
+  label("copper pipe (cut away): a stack of rings", cx - rx - 30, R.top + 2, "rgba(230,160,110,0.95)", "left", 12.5);
+  // back halves of the rings (dashed)
+  for (const r of rings) {
+    const f = clamp(Math.abs(r.e) / eMax, 0, 1);
+    ctx.setLineDash([4, 4]); ctx.lineWidth = 1.6;
+    ctx.strokeStyle = "rgba(170,120,85,0.35)"; ctx.beginPath(); ctx.ellipse(cx, r.y, rx, ry, 0, Math.PI, 2 * Math.PI); ctx.stroke();
+    if (f > 0.03) { ctx.globalAlpha = 0.25 + 0.5 * f; ctx.strokeStyle = ringCol(r.e); ctx.beginPath(); ctx.ellipse(cx, r.y, rx, ry, 0, Math.PI, 2 * Math.PI); ctx.stroke(); ctx.globalAlpha = 1; }
+    ctx.setLineDash([]);
+  }
+  // the magnet and its field, moving together; clipped to the world so the wrap is clean
+  ctx.save(); ctx.beginPath(); ctx.rect(cx - rx - 26, R.top - 4, 2 * rx + 52, R.bot - R.top + 8); ctx.clip();
+  const inMag = (X, Y) => Math.abs(X - cx) < P.mw + 1 && Math.abs(Y - ym) < P.hm + 1;
+  ctx.strokeStyle = "rgba(255,174,32,0.5)"; ctx.lineWidth = 1.2;
+  for (const r0 of [P.mw * 1.55, P.mw * 2.4, rx * 1.3, rx * 2.0, rx * 3.2]) for (const sx of [-1, 1]) {
+    // dipole field line r = r0 sin^2(theta), theta from the upward axis; moment down: out of N (bottom), into S (top)
+    ctx.beginPath(); let pen = false;
+    for (let i = 1; i < 120; i++) {
+      const th = (i / 120) * Math.PI, r = r0 * Math.sin(th) ** 2, X = cx + sx * r * Math.sin(th), Y = ym - r * Math.cos(th);
+      if (inMag(X, Y)) { pen = false; continue; }
+      if (pen) ctx.lineTo(X, Y); else ctx.moveTo(X, Y);
+      pen = true;
+    }
+    ctx.stroke();
+    head(cx + sx * r0, ym, -Math.PI / 2, "rgba(255,174,32,0.8)", 7);       // beside the magnet the field points up
+  }
+  ctx.fillStyle = "rgba(226,228,234,0.94)"; ctx.fillRect(cx - P.mw, ym - P.hm, 2 * P.mw, P.hm);
+  ctx.fillStyle = "rgba(118,122,132,0.97)"; ctx.fillRect(cx - P.mw, ym, 2 * P.mw, P.hm);
+  ctx.strokeStyle = "rgba(20,22,26,0.9)"; ctx.lineWidth = 2; ctx.strokeRect(cx - P.mw, ym - P.hm, 2 * P.mw, 2 * P.hm);
+  ctx.beginPath(); ctx.moveTo(cx - P.mw, ym); ctx.lineTo(cx + P.mw, ym); ctx.stroke();
+  ctx.font = `700 ${Math.round(P.hm * 0.62)}px Orbitron, Inter, sans-serif`; ctx.textAlign = "center";
+  ctx.fillStyle = "#14161a"; ctx.fillText("S", cx, ym - P.hm * 0.28); ctx.fillStyle = "#f4f4f6"; ctx.fillText("N", cx, ym + P.hm * 0.72); ctx.textAlign = "left";
+  ctx.restore();
+  // front halves of the rings: dark when no current, red or blue (brighter = more current), arrow = its direction
+  rings.forEach((r, k) => {
+    const f = clamp(Math.abs(r.e) / eMax, 0, 1);
+    ctx.strokeStyle = "rgba(170,120,85,0.55)"; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.ellipse(cx, r.y, rx, ry, 0, 0, Math.PI); ctx.stroke();
+    if (f > 0.03) {
+      const c = ringCol(r.e); ctx.globalAlpha = 0.2 + 0.8 * f; ctx.strokeStyle = c; ctx.lineWidth = 3.6; ctx.shadowColor = c; ctx.shadowBlur = 10 * f;
+      ctx.beginPath(); ctx.ellipse(cx, r.y, rx, ry, 0, 0, Math.PI); ctx.stroke(); ctx.shadowBlur = 0;
+      // B down = clockwise seen from above = the front of the ring runs LEFT; B up = it runs right
+      if (f > 0.08) head(cx + (r.e > 0 ? -5 : 5), r.y + ry, r.e > 0 ? Math.PI : 0, c, 7 + 7 * f);
+      ctx.globalAlpha = 1;
+    }
+    if (k === pipeSel) {
+      ctx.strokeStyle = "rgba(240,244,250,0.85)"; ctx.lineWidth = 1.2; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.ellipse(cx, r.y, rx + 6, ry + 5, 0, 0, 2 * Math.PI); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = "rgba(240,244,250,0.9)"; ctx.beginPath(); ctx.moveTo(cx - rx - 10, r.y); ctx.lineTo(cx - rx - 19, r.y - 5); ctx.lineTo(cx - rx - 19, r.y + 5); ctx.closePath(); ctx.fill();
+    }
+    // flux bar and the rising / falling marker
+    const bx = cx + rx + 24, bw = 44;
+    ctx.fillStyle = "rgba(255,255,255,0.06)"; ctx.fillRect(bx, r.y - 3, bw, 6);
+    ctx.fillStyle = "rgba(255,174,32,0.85)"; ctx.fillRect(bx, r.y - 3, bw * clamp(r.phi / fMax, 0, 1), 6);
+    let mk = "", mc = COL.dim;
+    if (f > 0.06) { mk = r.e > 0 ? "↓ falling" : "↑ rising"; mc = ringCol(r.e); }
+    else if (r.phi / fMax > 0.5) { mk = "max, I = 0"; mc = COL.text; }
+    if (mk) label(mk, bx + bw + 8, r.y + 4, mc, "left", 11.5, 600);
+  });
+  // drag = mg on the magnet, drawn over the rings, clipped like the magnet
+  ctx.save(); ctx.beginPath(); ctx.rect(cx - rx - 26, R.top - 4, 2 * rx + 52, R.bot - R.top + 8); ctx.clip();
+  const fx = cx + P.mw + 12;
+  arrow(fx, ym - 6, fx, ym - P.hm - 30, COL.F, 3, 8); label("drag", fx + 7, ym - P.hm - 18, COL.F, "left", 12.5);
+  arrow(fx, ym + 6, fx, ym + P.hm + 30, COL.F, 3, 8); label("mg", fx + 7, ym + P.hm + 26, COL.F, "left", 12.5);
+  ctx.restore();
+  label("Φ", cx + rx + 24 + 18, P.ys[0] - 12, "rgba(255,174,32,0.9)", "left", 12);
+  // the magnet's velocity
+  const vx = cx - rx - 38, vm = (R.top + R.bot) / 2;
+  arrow(vx, vm - 44, vx, vm + 44, COL.v, 3, 12); labelSub("v", "t", vx - 10, vm + 5, COL.v, 16, "right");
+  // what the rings are doing
+  const tx = cx + rx + 150; let y = R.top + 4;
+  const ln = (t, c, wgt = 500, sz = 12.5, gap = 16) => { label(t, tx, y, c, "left", sz, wgt); y += gap; };
+  ln("Ahead of the N pole (below): flux rising", COL.Iup, 700); ln("→ ring current makes B up → pushes the magnet back", COL.text, 500, 12.5, 24);
+  ln("Behind the S pole (above): flux falling", COL.I, 700); ln("→ ring current makes B down → pulls the magnet back", COL.text, 500, 12.5, 24);
+  ln("Magnet centred in a ring: max flux, zero current", COL.text, 700); ln("→ only the change in flux drives current", COL.text, 500, 12.5, 24);
+  ln("At terminal speed: F(drag) = mg,", COL.F, 600);
+  { const w = label("so the copper takes P = mg v", tx, y, COL.F, "left", 12.5, 600); label("t", tx + w + 1, y + 4, COL.F, "left", 9); y += 24; }
+  ln("qualitative: the pipe is a crowd of loops; same balance as the rod", COL.dim, 500, 11.5, 15);
+  ln("click a ring to follow it in the graphs below", COL.dim, 500, 11.5, 15);
+}
+// the selected ring's flux and EMF over one pass of the magnet
+function pipeChart(id, kind) {
+  const c = $(id), g = c.getContext("2d"), w = c.width / DPR, h = c.height / DPR, P = pipeGeo();
+  g.setTransform(DPR, 0, 0, DPR, 0, 0); g.clearRect(0, 0, w, h);
+  const Lm = 34, Rm = w - 8, Tp = 18, Bm = h - 18, N = 300;
+  const val = (t) => { const r = ringAt(P, pipeSel, t); return kind === "phi" ? r.phi * 1e6 : r.e * 1e3; };   // µWb, mV
+  const pk = kind === "phi" ? RING.flux(0, PIPE.mom, PIPE.a) * 1e6 : RING.emfMax(PIPE.vt, PIPE.mom, PIPE.a) * 1e3;
+  const ymax = pk * 1.18, ymin = kind === "phi" ? 0 : -ymax;
+  const X = (t) => Lm + (t / P.T) * (Rm - Lm), Y = (v) => Bm - ((v - ymin) / (ymax - ymin)) * (Bm - Tp);
+  g.strokeStyle = "rgba(255,255,255,0.14)"; g.lineWidth = 1; g.beginPath(); g.moveTo(Lm, Tp - 4); g.lineTo(Lm, Bm); g.lineTo(Rm, Bm); g.stroke();
+  if (ymin < 0) { g.beginPath(); g.moveTo(Lm, Y(0)); g.lineTo(Rm, Y(0)); g.stroke(); }
+  g.font = "10px 'Share Tech Mono', monospace"; g.fillStyle = "#8a8a8a";
+  g.fillText("0", Lm - 2, h - 5); const tl = `${P.T.toFixed(2)} s`; g.fillText(tl, Rm - g.measureText(tl).width, h - 5);
+  g.fillText(niceTop(ymax), 2, Tp + 4); g.fillText("0", 22, Y(0) + 4); if (ymin < 0) g.fillText("−" + niceTop(ymax), 0, Bm);
+  // the moment the magnet is centred in the ring
+  const tc = ((P.ys[pipeSel] - P.yA) / P.span) * P.T;
+  g.strokeStyle = "rgba(240,244,250,0.5)"; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(X(tc), Tp - 2); g.lineTo(X(tc), Bm); g.stroke(); g.setLineDash([]);
+  const col = kind === "phi" ? COL.B : COL.emf;
+  g.font = "600 10.5px Inter, sans-serif"; g.fillStyle = col;
+  g.fillText(kind === "phi" ? `Φ (µWb), ring ${pipeSel + 1}` : `ℰ (mV), ring ${pipeSel + 1}`, Lm + 6, 11);
+  g.font = "10px 'Share Tech Mono', monospace"; g.fillStyle = "rgba(232,232,232,0.6)";
+  const tt = kind === "phi" ? "+ = down" : "+ = B down"; g.fillText(tt, Rm - g.measureText(tt).width, 11);
+  g.strokeStyle = col; g.lineWidth = 2; g.shadowColor = col; g.shadowBlur = 4; g.beginPath();
+  for (let i = 0; i <= N; i++) { const t = (i / N) * P.T, x = X(t), yv = Y(val(t)); if (i) g.lineTo(x, yv); else g.moveTo(x, yv); }
+  g.stroke(); g.shadowBlur = 0;
+  const tn = ((pipeT % P.T) + P.T) % P.T; g.fillStyle = col; g.beginPath(); g.arc(X(tn), Y(val(tn)), 3.4, 0, 2 * Math.PI); g.fill();
+  // the label for the centred moment
+  g.font = "600 9.5px Inter, sans-serif"; g.fillStyle = "rgba(240,244,250,0.85)";
+  // EMF: before the crossing the pulse is negative (low), so the label sits top-left of the dashed line
+  if (kind === "phi") { const right = X(tc) < (Lm + Rm) / 2; g.fillText("max flux", right ? X(tc) + 6 : X(tc) - 6 - g.measureText("max flux").width, Tp + 8); }
+  else ["max flux,", "zero current:", "only change", "matters"].forEach((t, i) => g.fillText(t, Math.max(Lm + 4, X(tc) - 6 - g.measureText(t).width), Tp + 8 + 11 * i));
+}
+
+// ---------- strip charts and the energy bar ----------
+function chart(id, idx, col, name, unit, termVal) {
+  const c = $(id), g = c.getContext("2d"), w = c.width / DPR, h = c.height / DPR;
+  g.setTransform(DPR, 0, 0, DPR, 0, 0); g.clearRect(0, 0, w, h);
+  const Lm = 34, Rm = w - 8, T = 16, Bm = h - 18;
+  const t1 = Math.max(tw, st.t), t0 = Math.max(0, t1 - tw);
+  let ymax = Math.abs(termVal); for (const e of hist) ymax = Math.max(ymax, e[idx]); ymax = ymax > 0 ? ymax * 1.18 : 1;
+  let ymin = 0; for (const e of hist) ymin = Math.min(ymin, e[idx]); ymin = ymin < 0 ? ymin * 1.18 : 0;
+  const X = (t) => Lm + ((t - t0) / (t1 - t0)) * (Rm - Lm), Y = (v) => Bm - ((v - ymin) / (ymax - ymin)) * (Bm - T);
+  g.strokeStyle = "rgba(255,255,255,0.14)"; g.lineWidth = 1; g.beginPath(); g.moveTo(Lm, T - 4); g.lineTo(Lm, Bm); g.lineTo(Rm, Bm); g.stroke();
+  if (ymin < 0) { g.beginPath(); g.moveTo(Lm, Y(0)); g.lineTo(Rm, Y(0)); g.stroke(); }
+  g.font = "10px 'Share Tech Mono', monospace"; g.fillStyle = "#8a8a8a";
+  g.fillText(`${t0.toFixed(1)}`, Lm - 2, h - 5); const tl = `${t1.toFixed(1)} s`; g.fillText(tl, Rm - g.measureText(tl).width, h - 5);
+  g.fillText(niceTop(ymax), 2, T + 4); g.fillText("0", 22, Y(0) + 4);
+  // terminal value, dashed
+  g.strokeStyle = col; g.globalAlpha = 0.6; g.setLineDash([5, 4]); g.lineWidth = 1.2; g.beginPath(); g.moveTo(Lm, Y(termVal)); g.lineTo(Rm, Y(termVal)); g.stroke(); g.setLineDash([]); g.globalAlpha = 1;
+  g.font = "600 10.5px Inter, sans-serif"; g.fillStyle = col; g.fillText(name, Lm + 6, 11);
+  g.font = "10px 'Share Tech Mono', monospace"; g.fillStyle = "rgba(232,232,232,0.6)";
+  const tt = `terminal ${fmt(termVal)} ${unit}`; g.fillText(tt, Rm - g.measureText(tt).width, 11);
+  g.strokeStyle = col; g.lineWidth = 2; g.shadowColor = col; g.shadowBlur = 4; g.beginPath(); let first = true;
+  for (const e of hist) { if (e[0] < t0) continue; const x = X(e[0]), y = Y(e[idx]); first ? g.moveTo(x, y) : g.lineTo(x, y); first = false; }
+  g.stroke(); g.shadowBlur = 0;
+  if (hist.length) { const e = hist[hist.length - 1]; g.fillStyle = col; g.beginPath(); g.arc(X(e[0]), Y(e[idx]), 3.2, 0, 2 * Math.PI); g.fill(); }
+}
+function niceTop(v) { return v >= 10 ? v.toFixed(0) : v >= 1 ? v.toFixed(1) : v.toPrecision(2); }
+function energyBar() {
+  const c = $("ge"), g = c.getContext("2d"), w = c.width / DPR, h = c.height / DPR;
+  g.setTransform(DPR, 0, 0, DPR, 0, 0); g.clearRect(0, 0, w, h);
+  const Win = st.Wf + st.Wb, kLost = Math.max(0, -st.dK), kGain = Math.max(0, st.dK);
+  // net work can be negative (motor run backwards: energy goes back into the battery), so it moves to the "goes to" bar
+  const wIn = Math.max(0, Win), wBack = Math.max(0, -Win);
+  const srcT = wIn + kLost, sinkT = st.Q + kGain + wBack, tot = Math.max(srcT, sinkT, 1e-12);
+  const x0 = 44, bw = w - x0 - 4, bh = 11;
+  const bar = (y, parts) => { let x = x0; g.fillStyle = "rgba(255,255,255,0.06)"; g.fillRect(x0, y, bw, bh); for (const [val, col] of parts) { const ww = (bw * val) / tot; g.fillStyle = col; g.fillRect(x, y, ww, bh); x += ww; } };
+  g.font = "600 9.5px Inter, sans-serif"; g.fillStyle = "rgba(232,232,232,0.7)"; g.fillText("energy in", 0, 17); g.fillText("goes to", 0, 34);
+  bar(8, [[wIn, COL.F], [kLost, COL.vg]]); bar(25, [[st.Q, COL.heat], [kGain, COL.vg], [wBack, COL.F]]);
+  const src = cur === "mo" ? "battery" : cur === "fa" ? "gravity" : "work by F";
+  let bal = srcT > 1e-9 ? (100 * (sinkT - srcT)) / srcT : 0; if (Math.abs(bal) < 0.005) bal = 0;
+  g.font = "10px 'Share Tech Mono', monospace";
+  let txt;
+  if (cur === "br" && PAR.br.sub === "shove") txt = `KE lost ${fmt(kLost)} J → heat ${fmt(st.Q)} J`;
+  else if (Win < 0) txt = `KE lost ${fmt(kLost)} J → heat ${fmt(st.Q)} + battery ${fmt(wBack)} J`;
+  else txt = `${src} ${fmt(Win)} J → heat ${fmt(st.Q)} + KE ${fmt(st.dK)} J`;
+  g.fillStyle = "rgba(232,232,232,0.75)"; g.fillText(txt, 0, 50);
+  g.fillStyle = "rgba(232,232,232,0.5)"; const bt = `out − in: ${bal.toFixed(2)}%`; g.fillText(bt, w - g.measureText(bt).width, 61);
+  g.fillStyle = COL.F; g.fillRect(0, 54, 7, 7); g.fillStyle = "rgba(232,232,232,0.6)"; g.fillText("work", 10, 61);
+  g.fillStyle = COL.heat; g.fillRect(44, 54, 7, 7); g.fillStyle = "rgba(232,232,232,0.6)"; g.fillText("I²R heat", 54, 61);
+  g.fillStyle = COL.vg; g.fillRect(112, 54, 7, 7); g.fillStyle = "rgba(232,232,232,0.6)"; g.fillText("KE", 122, 61);
+}
+
+// ---------- KaTeX "symbol = value" chips (optics-lab) ----------
+function ktx(tex) { if (!window.katex) return null; try { return katex.renderToString(tex, { throwOnError: false, displayMode: false }); } catch (e) { return null; } }
+// three significant figures, as TeX
+function sig3(x) {
+  if (!isFinite(x)) return "\\infty";
+  if (Math.abs(x) < 5e-13) return "0";
+  const a = Math.abs(x);
+  if (a >= 1e-3 && a < 1e4) { let s = x.toPrecision(3); if (s.includes("e")) s = String(Number(s)); return s.replace("-", "-"); }
+  const e = Math.floor(Math.log10(a)), m = x / Math.pow(10, e); return `${m.toFixed(2)}\\times10^{${e}}`;
+}
+function fmt(x) { const a = Math.abs(x); if (a < 5e-13) return "0"; if (a >= 1e-3 && a < 1e4) { const s = x.toPrecision(3); return s.includes("e") ? String(Number(s)) : s; } return x.toExponential(2); }
+function chip(tex, plain, col) { const r = ktx(tex); return `<div class="card"><span class="card-v" style="color:${col}">${r !== null ? r : plain}</span></div>`; }
+function chips() {
+  if (isPipe()) {
+    const mg = PIPE.m * PH.g, P = mg * PIPE.vt, rs = ringAt(pipeGeo(), pipeSel, pipeT);
+    $("chips").innerHTML = [
+      chip(`m = ${sig3(PIPE.m * 1000)}\\,\\text{g}`, `m = ${fmt(PIPE.m * 1000)} g`, COL.text),
+      chip(`v_t = ${sig3(PIPE.vt)}\\,\\text{m/s}`, `v_t = ${fmt(PIPE.vt)} m/s`, COL.vg),
+      chip(`F_\\text{drag} = ${sig3(mg)}\\,\\text{N}`, `F drag = ${fmt(mg)} N`, COL.F),
+      chip(`P = ${sig3(P * 1000)}\\,\\text{mW}`, `P = ${fmt(P * 1000)} mW`, COL.heat),
+      chip(`\\Phi_{${pipeSel + 1}} = ${sig3(rs.phi * 1e6)}\\,\\mu\\text{Wb}`, `Φ = ${fmt(rs.phi * 1e6)} µWb`, COL.B),
+      chip(`\\mathcal{E}_{${pipeSel + 1}} = ${sig3(rs.e * 1e3)}\\,\\text{mV}`, `EMF = ${fmt(rs.e * 1e3)} mV`, rs.e > 0 ? COL.I : rs.e < 0 ? COL.Iup : COL.emf),
+    ].join("");
+    return;
+  }
+  const p = phys(), v = st.v, I = iSign() * PH.current(p, v), Fb = PH.fMag(p, v);
+  const Pin = p.F * v + p.eps * PH.current(p, v), PR = PH.current(p, v) ** 2 * p.R;
+  $("chips").innerHTML = [
+    chip(`v = ${sig3(v)}\\,\\text{m/s}`, `v = ${fmt(v)} m/s`, COL.vg),
+    chip(`BLv = ${sig3(p.B * p.L * v)}\\,\\text{V}`, `BLv = ${fmt(p.B * p.L * v)} V`, COL.emf),
+    chip(`I = ${sig3(I)}\\,\\text{A}`, `I = ${fmt(I)} A`, COL.I),
+    chip(`F_B = ${sig3(Fb)}\\,\\text{N}`, `F_B = ${fmt(Fb)} N`, COL.F),
+    chip(`P_\\text{in} = ${sig3(Pin)}\\,\\text{W}`, `P_in = ${fmt(Pin)} W`, "#9be7b0"),
+    chip(`I^2R = ${sig3(PR)}\\,\\text{W}`, `I²R = ${fmt(PR)} W`, COL.heat),
+  ].join("");
+}
+
+// ---------- the rail: text, equations, key ----------
+const TXT = {
+  br_pull: {
+    mode: "Brake · Steady pull",
+    ov: `<p>A steady pull <b>F</b> drags the rod. The circuit's area grows, so the flux into the page grows: an EMF <b>BLv</b> drives a <b>counterclockwise</b> current (up the rod), whose own field points <b>out of the page</b> inside the loop, against the change (Lenz).</p><p>In the rod that current feels <b>F = ILB backward</b>, against v. The drag grows with v until it equals F: <b>terminal speed</b>. F's work becomes heat in R, plus KE.</p>`,
+    eqs: [["Motional EMF and current", String.raw`\mathcal E = BLv,\qquad I = \frac{BLv}{R}`],
+      ["Equation of motion", String.raw`m\frac{dv}{dt} = F - \frac{B^2L^2}{R}\,v`],
+      ["Terminal speed, time constant", String.raw`v_t = \frac{FR}{B^2L^2},\qquad \tau = \frac{mR}{B^2L^2}`],
+      ["Energy", String.raw`W_F = \textstyle\int I^2R\,dt + \Delta K,\quad Fv_t = I^2R`]] },
+  br_shove: {
+    mode: "Brake · Shove and let go",
+    ov: `<p>Shoved to <b>v₀</b> and let go. The rod's EMF <b>BLv</b> drives a <b>counterclockwise</b> current (up the rod) and the field pushes back on it, <b>F = ILB</b> against v: regenerative braking. The drag is proportional to v, so v falls <b>exponentially</b>, yet the rod stops within <b>v₀τ</b>. All its KE becomes heat. At the start: the chapter's 1.60 V, 0.800 A, 0.256 N.</p>`,
+    eqs: [["Motional EMF and drag", String.raw`\mathcal E = BLv,\qquad F = ILB = \frac{B^2L^2}{R}\,v`],
+      ["The decay", String.raw`v(t) = v_0\,e^{-t/\tau},\qquad \tau = \frac{mR}{B^2L^2}`],
+      ["Where it stops", String.raw`x_\infty = v_0\tau`],
+      ["Energy", String.raw`\tfrac12 m v_0^2 = \textstyle\int I^2R\,dt`]] },
+  mo: {
+    mode: "Motor · Battery-driven rod",
+    ov: `<p>The battery <b>ε</b> drives current <b>clockwise</b>, down the rod; across B into the page, <b>ILB</b> points <b>forward</b>. Once moving, the rod's own EMF <b>BLv</b> pushes <b>counterclockwise</b>, against the battery (a <b>back-EMF</b>), so <b>I = (ε − BLv)/R falls</b>. At <b>v = ε/(BL)</b> the EMFs cancel: I → 0 and the rod coasts. Half the battery's energy ends as heat. Drop ε mid-run and <b>BLv &gt; ε</b>: the current reverses, the force turns backward, and the rod charges the battery (regenerative braking).</p><p class="md-note">A real railgun has no outside magnet: the rails' own current makes B. This is the textbook rail motor.</p>`,
+    eqs: [["Current with a back-EMF", String.raw`I = \frac{\varepsilon - BLv}{R}`],
+      ["Equation of motion", String.raw`m\frac{dv}{dt} = \frac{(\varepsilon - BLv)\,BL}{R}`],
+      ["Terminal speed (I = 0)", String.raw`v_t = \frac{\varepsilon}{BL},\qquad \tau = \frac{mR}{B^2L^2}`],
+      ["Energy", String.raw`\textstyle\int \varepsilon I\,dt = \int I^2R\,dt + \Delta K`]] },
+  fa_rod: {
+    mode: "Falling · Rod on vertical rails",
+    ov: `<p>The rails stand upright, B still into the page, and <b>mg</b> pulls the rod down. The loop's area and flux grow, so the induced current runs <b>counterclockwise</b>: left to right in the rod. That gives <b>ILB upward</b>, against the fall. At <b>terminal speed</b> the drag equals mg and gravity's work all becomes heat: <b>mg v<sub>t</sub> = I²R</b>. Here τ = v<sub>t</sub>/g.</p>`,
+    eqs: [["Equation of motion", String.raw`m\frac{dv}{dt} = mg - \frac{B^2L^2}{R}\,v`],
+      ["Terminal speed", String.raw`v_t = \frac{mgR}{B^2L^2},\qquad \tau = \frac{v_t}{g}`],
+      ["Power at terminal speed", String.raw`mg\,v_t = I^2R`]] },
+  fa_pipe: {
+    mode: "Falling · Magnet in a copper pipe",
+    ov: `<p>A magnet (N down) falls at its terminal speed through a copper pipe, drawn as a stack of rings. Each ring's flux (the bar) <b>rises</b> as the magnet comes and <b>falls</b> as it leaves: Φ is one hump, so ℰ = −dΦ/dt is a <b>+/− pulse pair</b>. Rings ahead of the N pole (flux rising) carry current making <b>B up</b> (blue): they push the magnet back. Rings behind the S pole (flux falling) make <b>B down</b> (red): they pull it back. With the magnet centred in a ring the flux is greatest and the current is <b>zero</b>: only change matters.</p><p>At terminal speed drag = mg, so the pipe takes <b>P = mg v<sub>t</sub></b>: the chapter's 5.00 g at 0.100 m/s gives 4.90 mW.</p><p class="md-note">The flux shape is the exact on-axis dipole result; the magnet strength (0.6 A·m²) and pipe radius (1.0 cm) are illustrative.</p>`,
+    eqs: [["Flux through a ring (on-axis dipole)", String.raw`\Phi(z) = \frac{\mu_0 m}{2}\,\frac{a^2}{(a^2+z^2)^{3/2}}`],
+      ["Ring EMF", String.raw`\mathcal E = -\frac{d\Phi}{dt} = -\frac{d\Phi}{dz}\,v`],
+      ["Terminal speed", String.raw`F_\text{drag} = mg,\qquad P = mg\,v_t = 4.90\ \text{mW}`]] },
+};
+const txtKey = () => (cur === "br" ? "br_" + PAR.br.sub : cur === "fa" ? "fa_" + PAR.fa.sub : "mo");
+function drawEqs() {
+  const T = TXT[txtKey()];
+  $("eqs").innerHTML = T.eqs.map((e, i) => `<div class="eq-l">${e[0]}</div><div class="eq-card" id="eq${i}"></div>`).join("");
+  T.eqs.forEach((e, i) => { const el = $("eq" + i); if (window.katex) katex.render(e[1], el, { displayMode: true, throwOnError: false }); else el.textContent = e[1]; });
+}
+window.renderEq = () => { drawEqs(); chips(); };
+function keyHTML() {
+  const row = (sw, txt) => `<div class="keyrow">${sw}<span>${txt}</span></div>`;
+  if (isPipe()) return row(`<i style="border-color:${COL.I}"></i>`, "ring current making B down (clockwise seen from above); brighter = more current")
+    + row(`<i style="border-color:${COL.Iup}"></i>`, "ring current making B up (counterclockwise seen from above)")
+    + row(`<i style="border-color:${COL.B}"></i>`, "the magnet's field lines; bars = flux through each ring")
+    + row(`<i style="border-color:${COL.F}"></i>`, "forces on the magnet: drag and weight")
+    + row(`<i style="border-color:${COL.v}"></i>`, "the magnet's velocity");
+  return row(`<i class="dot" style="background:${COL.I}"></i>`, "current I: moving charges and arrowheads (+ charge picture)")
+    + row(`<i class="sym" style="color:${COL.B}">⊗</i>`, "B into the page, uniform")
+    + (cur !== "mo" ? row(`<i class="sym" style="color:#ff8f87">⊙</i>`, "the induced current's own field inside the loop") : "")
+    + row(`<i style="border-color:${COL.emf};border-top-style:dashed"></i>`, cur === "mo" ? "EMFs: battery ε and the rod's back-EMF BLv" : "the rod's EMF BLv, the way it drives current")
+    + row(`<i style="border-color:${COL.F}"></i>`, "forces on the rod")
+    + row(`<i style="border-color:${COL.v}"></i>`, "the rod's velocity")
+    + row(`<i class="sq" style="background:rgba(255,174,32,0.25);height:10px;flex:0 0 22px"></i>`, "area enclosed by the circuit (its flux grows)");
+}
+
+// ---------- controls ----------
+const SL = {
+  B: { lab: "field B", min: 0.1, max: 1.5, step: 0.01, u: "T" },
+  L: { lab: "spacing L", min: 0.1, max: 1.0, step: 0.01, u: "m" },
+  R: { lab: "resistance R", min: 0.5, max: 10, step: 0.1, u: "Ω" },
+  m: { lab: "rod mass m", min: 0.02, max: 1.0, step: 0.01, u: "kg" },
+  F: { lab: "pull F", min: 0.05, max: 2.0, step: 0.01, u: "N" },
+  v0: { lab: "shove v₀", min: 0.5, max: 10, step: 0.1, u: "m/s" },
+  eps: { lab: "battery ε", min: 0.2, max: 5, step: 0.05, u: "V" },
+  rate: { lab: "time rate", min: 0.05, max: 2, step: 0.05, u: "×" },
+  prate: { lab: "time rate", min: 0.02, max: 0.5, step: 0.01, u: "×" },
+};
+function sliderList() {
+  if (isPipe()) return ["prate"];
+  const base = ["B", "L", "R", "m"];
+  if (cur === "br") base.push(PAR.br.sub === "pull" ? "F" : "v0");
+  if (cur === "mo") base.push("eps");
+  base.push("rate"); return base;
+}
+function svText(id) { const v = PAR[cur][id], u = SL[id].u; return id === "rate" || id === "prate" ? `${v.toFixed(2)}× real` : `${fmt(v)} ${u}`; }
+function buildControls() {
+  // the sub-mode toggle
+  const subs = SUBS[cur];
+  $("subSeg").style.display = subs ? "" : "none";
+  $("subSeg").innerHTML = subs ? subs.map(([k, t]) => `<button class="seg-btn${PAR[cur].sub === k ? " on" : ""}" data-sub="${k}">${t}</button>`).join("") : "";
+  [...$("subSeg").children].forEach((b) => (b.onclick = () => { PAR[cur].sub = b.dataset.sub; enterModule(); }));
+  const list = sliderList();
+  let html = list.map((id) => {
+    const s = SL[id], mn = id === "m" && cur === "fa" ? 0.002 : s.min, mx = id === "m" && cur === "fa" ? 0.1 : s.max, stp = id === "m" && cur === "fa" ? 0.001 : s.step;
+    return `<div class="slider-row"><span class="sl">${s.lab}</span><input type="range" id="s_${id}" min="${mn}" max="${mx}" step="${stp}" value="${PAR[cur][id]}"><span class="sv" id="v_${id}">${svText(id)}</span></div>`;
+  }).join("");
+  if (isPipe()) html += `<div class="hint">The chapter's 5.00 g magnet at a steady 0.100 m/s; the real pass takes ${fmt(pipeGeo().T)} s. Click a ring to follow it.</div>`;
+  else html += `<div class="hint" id="termHint"></div>`;
+  $("sliders").innerHTML = html;
+  list.forEach((id) => { $("s_" + id).oninput = (e) => { PAR[cur][id] = +e.target.value; $("v_" + id).textContent = svText(id); onParam(id); }; });
+  termHint();
+}
+function termHint() {
+  const el = $("termHint"); if (!el) return;
+  const p = phys(), vi = PH.vInf(p), T = PH.tau(p);
+  const what = cur === "br" && PAR.br.sub === "shove" ? `stops after v₀τ = ${fmt(PAR.br.v0 * T)} m` : `terminal speed ${fmt(vi)} m/s`;
+  el.textContent = `τ = ${fmt(T)} s · ${what}`;
+}
+function onParam(id) {
+  if (id === "rate" || id === "prate") return;
+  if (id === "v0" && st.t === 0) { resetRun(); }
+  tw = Math.max(tw, 6 * PH.tau(phys()));
+  termHint(); chips();
+}
+function enterModule() {
+  pipeSel = 4;
+  $("modeLine").textContent = TXT[txtKey()].mode;
+  $("ovText").innerHTML = TXT[txtKey()].ov;
+  $("key").innerHTML = keyHTML();
+  $("bandHead").textContent = isPipe() ? "Magnet & Pipe" : "Rod & Circuit, Live";
+  $("bandSub").textContent = isPipe() ? "the chapter's 5.00 g magnet; graphs: the selected ring" : cur === "mo" ? "+ = forward; I + = clockwise (battery's sense)" : "+ = forward; I + = counterclockwise (induced sense)";
+  buildControls(); drawEqs(); layoutBand(); resetRun(); chips();
+}
+// module switching, optics-lab sw()
+window.sw = function (t) {
+  cur = t;
+  document.querySelectorAll(".tab").forEach((b) => b.classList.remove("on"));
+  $("t-" + t).classList.add("on");
+  enterModule();
+};
+$("bPlay").onclick = () => { playing = !playing; $("bPlay").textContent = playing ? "PAUSE" : "PLAY"; };
+$("bReset").onclick = () => { resetRun(); chips(); };
+addEventListener("keydown", (e) => {
+  if (e.target.tagName === "INPUT") return;
+  if (e.key === "ArrowRight" || e.key === "ArrowLeft") { const i = TABS.indexOf(cur), j = (i + (e.key === "ArrowRight" ? 1 : TABS.length - 1)) % TABS.length; sw(TABS[j]); }
+  else if (e.key === " ") { e.preventDefault(); $("bPlay").click(); }
+  else if (e.key === "r" || e.key === "R") $("bReset").click();
+});
+
+// ---------- time ----------
+function advance(dtWall) {
+  if (isPipe()) { pipeT += dtWall * PAR.fa.prate; return; }
+  const p = phys(), rf = refs(p), h = dtWall * PAR[cur].rate;
+  PH.step(st, h, p);
+  chargePhase += iSignDraw(p) * 60 * dtWall * clamp(Math.abs(PH.current(p, st.v)) / rf.Iref, 0, 2) * Math.max(PAR[cur].rate, 0.25);
+  const lastT = hist.length ? hist[hist.length - 1][0] : -1;
+  if (st.t - lastT >= tw / 400) pushHist();
+  while (hist.length > 2 && hist[1][0] < st.t - tw * 1.05) hist.shift();
+}
+const iSignDraw = (p) => Math.sign(PH.current(p, st.v));     // + = clockwise along the drawn path
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (playing) advance(dt);
+  render();
+  chipClock -= dt; if (chipClock <= 0) { chips(); chipClock = 0.1; }
+  requestAnimationFrame(frame);
+}
+function render() {
+  measure();
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, W, H);
+  const R = region();
+  if (isPipe()) { drawPipe(); pipeChart("gv", "phi"); pipeChart("gi", "emf"); return; }
+  drawField(R);
+  const p = phys(), rf = refs(p);
+  drawRails(p, rf);
+  chart("gv", 1, COL.vg, "v (m/s)", "m/s", PH.vInf(p));
+  chart("gi", 2, COL.I, "I (A)", "A", iSign() * PH.current(p, PH.vInf(p)));
+  energyBar();
+}
+
+addEventListener("resize", resize);
+cv.addEventListener("click", (e) => {
+  if (!isPipe()) return;
+  const P = pipeGeo();
+  if (e.clientX < P.cx - P.rx - 30 || e.clientX > P.cx + P.rx + 140) return;
+  let best = -1, bd = P.dy / 2; P.ys.forEach((y, k) => { const d = Math.abs(e.clientY - y); if (d < bd) { bd = d; best = k; } });
+  if (best >= 0) { pipeSel = best; chips(); }
+});
+resize(); sw("br"); requestAnimationFrame(() => { resize(); });
+// test hooks: pull the physics and drive the clock from a harness
+window.__rail = { PH, PAR, go: (t, sub) => { if (sub) PAR[t].sub = sub; sw(t); }, runTo: (t) => { const dt = 1 / 60; if (isPipe()) { pipeT = t; render(); chips(); return; } while (st.t < t - 1e-9) advance(Math.min(dt, (t - st.t) / PAR[cur].rate)); render(); chips(); }, state: () => ({ ...st, cur }), phys, RING, pipe: () => { const P = pipeGeo(); return { T: P.T, dyT: (P.dy / P.span) * P.T, tCentre: (k) => ((P.ys[k] - P.yA) / P.span) * P.T, sel: pipeSel, t: pipeT }; }, select: (k) => { pipeSel = k; chips(); }, pause: (q) => { playing = !q; $("bPlay").textContent = playing ? "PAUSE" : "PLAY"; } };
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
