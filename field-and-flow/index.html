@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Field &amp; Flow — Magnetism as a Fluid</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Inter:wght@300;400;500;600;700&family=Orbitron:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" onload="window._katexReady=true;window.renderEq&&window.renderEq()"></script>
+<style>
+/* Shell, chrome, rail, slider and readout vocabulary from the canon (capacitor_lab.html = clone parent;
+   module tabs sw(), usableCX, KaTeX chips from optics-lab; band + graph cards as in the Ch 28 siblings). */
+:root{
+  --gold:#ffae20;--gold-soft:rgba(255,174,32,.72);--gold-faint:rgba(255,174,32,.28);--gold-glow:rgba(255,174,32,.45);
+  --cyan:#7dd6ff;--cyan-soft:rgba(125,214,255,.65);--cyan-faint:rgba(125,214,255,.22);--cyan-glow:rgba(125,214,255,.30);
+  --red:#e05040;--void:#06080c;
+  --glass-bg:rgba(10,14,22,.42);--glass-border:rgba(255,255,255,.10);--glass-blur:blur(22px) saturate(1.4);
+  --glass-shadow:0 10px 28px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.06);
+  --card-bg:rgba(6,10,18,.55);--card-border:rgba(255,255,255,.07);
+  --text:#e8e8e8;--text-dim:#8a8a8a;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{background:radial-gradient(ellipse at 45% 40%,#0a0e16 0%,#06080c 55%,#04060a 100%);color:var(--text);font-family:'Inter',system-ui,sans-serif;height:100vh;overflow:hidden;-webkit-font-smoothing:antialiased}
+#world{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0}
+.cin-grain{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.04;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)' opacity='0.6'/></svg>");mix-blend-mode:overlay}
+
+/* ── cinematic chrome ── */
+.cin-flank{position:fixed;top:max(1.6rem,env(safe-area-inset-top,0px) + .6rem);z-index:100;display:flex;flex-direction:column;gap:.4rem;opacity:0;transform:translateY(-8px);animation:cin-fi 700ms ease 250ms forwards}
+.cin-flank--left{left:max(1.6rem,env(safe-area-inset-left,0px) + .6rem);align-items:flex-start}
+.cin-wordmark{font-family:'Cinzel',serif;font-size:.78rem;font-weight:600;letter-spacing:.28em;color:var(--gold-soft);text-decoration:none;text-shadow:0 0 8px var(--gold-glow);line-height:1}
+.cin-version{font-family:'Inter',sans-serif;font-size:.56rem;font-weight:500;color:rgba(125,214,255,.55);letter-spacing:.2em;text-transform:uppercase}
+.cin-title{position:fixed;top:max(1.6rem,env(safe-area-inset-top,0px) + .6rem);left:50%;transform:translateX(-50%);text-align:center;z-index:100;pointer-events:none;opacity:0;animation:cin-fic 700ms ease 350ms forwards}
+.cin-title__name{font-family:'Orbitron',sans-serif;font-size:18px;font-weight:700;color:var(--gold);letter-spacing:.24em;text-transform:uppercase;text-shadow:0 0 14px var(--gold-glow),0 0 32px rgba(255,174,32,.18);margin-bottom:4px;line-height:1}
+.cin-title__sub{font-family:'Inter',sans-serif;font-size:9px;font-weight:500;color:var(--cyan-soft);letter-spacing:.22em;text-transform:uppercase}
+.cin-tick{position:fixed;width:16px;height:16px;z-index:99;pointer-events:none;opacity:0;animation:cin-fi 800ms ease 600ms forwards}
+.cin-tick::before,.cin-tick::after{content:'';position:absolute;background:rgba(125,214,255,.45)}
+.cin-tick--tl{top:.9rem;left:.9rem}.cin-tick--tr{top:.9rem;right:.9rem}.cin-tick--bl{bottom:.9rem;left:.9rem}.cin-tick--br{bottom:.9rem;right:.9rem}
+.cin-tick--tl::before{top:0;left:0;width:12px;height:1px}.cin-tick--tl::after{top:0;left:0;width:1px;height:12px}
+.cin-tick--tr::before{top:0;right:0;width:12px;height:1px}.cin-tick--tr::after{top:0;right:0;width:1px;height:12px}
+.cin-tick--bl::before{bottom:0;left:0;width:12px;height:1px}.cin-tick--bl::after{bottom:0;left:0;width:1px;height:12px}
+.cin-tick--br::before{bottom:0;right:0;width:12px;height:1px}.cin-tick--br::after{bottom:0;right:0;width:1px;height:12px}
+.cin-hints{position:fixed;bottom:max(1.6rem,env(safe-area-inset-bottom,0px) + .6rem);right:calc(1.6rem + 16px);z-index:100;display:flex;gap:.35rem;font-family:'Share Tech Mono',monospace;font-size:.62rem;letter-spacing:.1em;color:rgba(180,180,180,.45);text-transform:uppercase;opacity:0;animation:cin-fi 800ms ease 750ms forwards}
+.cin-hints kbd{background:rgba(125,214,255,.06);border:1px solid var(--cyan-faint);border-radius:2px;padding:1px 5px;margin-right:.3rem;color:var(--cyan);font-size:.58rem}
+@keyframes cin-fi{0%{opacity:0;transform:translateY(-8px)}100%{opacity:1;transform:translateY(0)}}
+@keyframes cin-fic{0%{opacity:0;transform:translate(-50%,-8px)}100%{opacity:1;transform:translate(-50%,0)}}
+
+/* ── layout: the world is the full-bleed canvas; title, readouts and rail float over it ── */
+.main-grid{position:fixed;top:5.5rem;left:1.6rem;right:1.6rem;bottom:1.6rem;z-index:5;pointer-events:none;animation:appfade 1100ms ease 200ms backwards}
+.main-grid > *{pointer-events:auto}
+@keyframes appfade{0%{opacity:0}100%{opacity:1}}
+.app-title{position:absolute;top:6px;left:9px;pointer-events:none}
+.app-title::before,.cin-title::before{content:'';position:absolute;inset:-28px -46px;z-index:-1;background:radial-gradient(ellipse at 50% 50%,rgba(6,8,12,.92) 35%,rgba(6,8,12,0) 72%)}
+.app-title__name{font-family:'Orbitron',sans-serif;font-size:23px;font-weight:700;color:var(--gold);letter-spacing:.14em;text-transform:uppercase;text-shadow:0 0 14px var(--gold-glow),0 0 34px rgba(255,174,32,.18);line-height:1}
+.app-title__mode{font-family:'Orbitron',sans-serif;font-size:11.5px;font-weight:600;color:var(--cyan);letter-spacing:.16em;text-transform:uppercase;text-shadow:0 0 8px var(--cyan-glow);margin-top:7px}
+.app-title__scope{font-family:'Share Tech Mono',monospace;font-size:9.5px;color:var(--text-dim);letter-spacing:.18em;text-transform:uppercase;margin-top:5px}
+
+.cap-rail{position:absolute;top:16px;right:16px;max-height:calc(100% - 32px);width:300px;display:flex;flex-direction:column;gap:8px;z-index:10}
+.control-panel{position:relative;width:100%;min-height:0;background:var(--glass-bg);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);border:1px solid var(--glass-border);border-radius:8px;box-shadow:var(--glass-shadow);padding:14px 16px 14px;overflow-y:auto;flex:0 0 auto}
+.info-frame{flex:0 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;background:var(--glass-bg);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);border:1px solid var(--glass-border);border-radius:8px;box-shadow:var(--glass-shadow);padding:13px 15px 14px}
+.info-frame > *{flex-shrink:0}
+.mode-desc{padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid var(--glass-border)}
+.md-title{font-family:'Orbitron',sans-serif;font-size:10px;font-weight:700;color:var(--gold);letter-spacing:.16em;text-transform:uppercase;text-shadow:0 0 6px var(--gold-glow);margin-bottom:6px}
+.md-text{font-family:'Inter',sans-serif;font-size:12.5px;line-height:1.5;color:rgba(230,230,230,.78)}
+.md-text b{color:#fff;font-weight:600}
+.md-text p+p{margin-top:6px}
+.md-note{font-size:11.5px;color:rgba(230,230,230,.62);font-style:italic}
+.eq-card{padding:1px 0 2px;text-align:center;overflow-x:auto;overflow-y:hidden;margin-bottom:9px}
+.eq-l{font-family:'Orbitron',sans-serif;font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);text-shadow:0 0 6px var(--gold-glow);margin-bottom:5px;padding-bottom:4px;border-bottom:1px solid var(--gold-faint);text-align:left}
+.eq-card .katex{font-size:15px}.eq-card .katex-display{margin:0;overflow:visible}
+.keyrow{font-family:'Inter',sans-serif;font-size:11px;color:rgba(230,230,230,.7);display:flex;align-items:center;gap:8px;margin:4px 0}
+.keyrow i{flex:0 0 22px;height:0;border-top:2.5px solid;font-style:normal}
+.keyrow i.dot{flex:0 0 10px;height:10px;border:none;border-radius:50%}
+.keyrow i.sym{flex:0 0 22px;height:auto;border:none;text-align:center;font-style:normal;font-size:14px;line-height:1}
+.keysec{margin-top:2px}
+
+/* module tabs — optics-lab .tab vocabulary (sw() switches them) */
+.module-tab-row{display:flex;gap:4px;margin-bottom:10px}
+.tab{background:linear-gradient(180deg,rgba(20,26,36,.78) 0%,rgba(8,12,18,.88) 100%);border:1px solid rgba(255,255,255,.08);border-left:2px solid transparent;border-radius:3px;color:rgba(220,220,220,.62);font-family:'Inter',sans-serif;font-size:10px;font-weight:500;padding:7px 7px 6px;cursor:pointer;transition:all .14s ease;letter-spacing:.06em;flex:1;text-align:left;text-transform:uppercase;box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 1px 2px rgba(0,0,0,.3);line-height:1.25}
+.tab small{display:block;font-size:8.5px;letter-spacing:.04em;text-transform:none;opacity:.75;margin-top:2px}
+.tab:hover{color:var(--cyan);background:linear-gradient(180deg,rgba(125,214,255,.08) 0%,rgba(8,12,18,.85) 100%);border-color:rgba(125,214,255,.30)}
+.tab.on{background:linear-gradient(180deg,rgba(255,174,32,.20) 0%,rgba(160,104,32,.10) 100%);border-color:rgba(255,174,32,.40);border-left:2px solid var(--gold);color:var(--gold);text-shadow:0 0 4px var(--gold-glow);box-shadow:inset 0 1px 4px rgba(0,0,0,.35),inset 0 0 0 1px rgba(255,174,32,.20),0 0 8px rgba(255,174,32,.15)}
+.seg{display:flex;gap:5px;margin-bottom:10px}
+.seg-btn{flex:1;text-align:center;font-family:'Orbitron',sans-serif;font-size:9px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding:6px 2px;border-radius:4px;cursor:pointer;border:1px solid rgba(255,255,255,.08);background:linear-gradient(180deg,rgba(20,26,36,.78),rgba(8,12,18,.88));color:rgba(220,220,220,.55);transition:all .14s}
+.seg-btn:hover{color:var(--cyan);border-color:var(--cyan-faint)}
+.seg-btn.on{border-color:var(--gold-faint);color:var(--gold);text-shadow:0 0 6px var(--gold-glow);background:linear-gradient(180deg,rgba(255,174,32,.18),rgba(160,104,32,.08))}
+.section-label{font-family:'Orbitron',sans-serif;font-size:10px;font-weight:700;color:var(--gold);letter-spacing:.2em;text-transform:uppercase;text-shadow:0 0 6px var(--gold-glow);display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.section-label small{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--text-dim);letter-spacing:.04em;text-shadow:none;font-weight:400}
+
+/* sliders — recessed channel + amber-thumbed nub (optics-lab) */
+.slider-row{display:flex;align-items:center;gap:8px;margin-bottom:5px}
+.slider-row .sl{font-family:'Inter',sans-serif;font-size:10.5px;color:var(--text-dim);letter-spacing:.04em;white-space:nowrap;min-width:78px;font-weight:500}
+.slider-row input[type=range]{flex:1;min-width:0;-webkit-appearance:none;appearance:none;height:4px;background:rgba(4,6,10,.85);border:1px solid rgba(255,174,32,.20);border-radius:2px;outline:none;cursor:pointer}
+.slider-row input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:12px;height:12px;border-radius:50%;background:var(--gold);border:1px solid #ffd080;box-shadow:0 0 6px var(--gold-glow);cursor:pointer}
+.slider-row input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:var(--gold);border:1px solid #ffd080;box-shadow:0 0 6px var(--gold-glow);cursor:pointer}
+.slider-row .sv{font-size:12px;color:var(--cyan);text-shadow:0 0 5px var(--cyan-glow);font-family:'Share Tech Mono',monospace;min-width:70px;text-align:left;white-space:nowrap}
+.hint{font-family:'Share Tech Mono',monospace;font-size:9.5px;color:var(--text-dim);letter-spacing:.03em;margin:2px 0 8px;line-height:1.45}
+.btn-row{display:flex;gap:6px;margin-top:9px}
+.act{flex:1 1 0;font-family:'Orbitron',sans-serif;font-size:9.5px;font-weight:600;letter-spacing:.12em;padding:7px 4px;border-radius:4px;cursor:pointer;border:1px solid rgba(255,255,255,.08);background:linear-gradient(180deg,rgba(20,26,36,.78),rgba(8,12,18,.88));color:rgba(220,220,220,.62);box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 1px 2px rgba(0,0,0,.3);transition:all .14s}
+.act:hover{color:var(--cyan);border-color:rgba(125,214,255,.30);box-shadow:inset 0 1px 0 rgba(125,214,255,.15),0 0 8px rgba(125,214,255,.30)}
+
+/* readouts: bottom-left of the world, floating on the void at the canonical inset */
+.readout-band{position:absolute;left:9px;bottom:9px;display:flex;flex-direction:column;gap:6px}
+.readout-band .section-label{margin-bottom:0;text-shadow:0 0 6px var(--gold-glow),0 0 3px #06080c,0 0 6px #06080c}
+.band-row{display:flex;gap:8px;align-items:flex-start}
+.col1{display:flex;flex-direction:column;gap:6px}
+.chips{display:grid;grid-template-columns:repeat(3,122px);gap:6px}
+.card{background:rgba(6,10,18,.82);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--card-border);border-radius:4px;padding:7px 6px;box-shadow:inset 0 1px 3px rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;min-width:0;overflow:hidden;height:34px}
+.card-v{font-family:'Share Tech Mono',monospace;font-size:13px;white-space:nowrap;text-shadow:0 0 5px currentColor}
+.card-v .katex{font-size:13px}
+.gcard{background:rgba(6,10,18,.88);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--card-border);border-radius:4px;box-shadow:inset 0 1px 3px rgba(0,0,0,.5);padding:5px}
+.gcard canvas{display:block}
+
+html.embed .cin-flank,html.embed .cin-title,html.embed .cin-tick,html.embed .cin-grain,html.embed .cin-hints{display:none !important}
+html.embed .main-grid{top:1.6rem !important}
+.control-panel::-webkit-scrollbar,.info-frame::-webkit-scrollbar{width:8px}
+.control-panel::-webkit-scrollbar-track,.info-frame::-webkit-scrollbar-track{background:linear-gradient(90deg,rgba(0,0,0,.45) 0%,rgba(4,6,10,.65) 25%,rgba(4,6,10,.65) 75%,rgba(0,0,0,.45) 100%);border-radius:4px;box-shadow:inset 1px 0 3px rgba(0,0,0,.55),inset -1px 0 3px rgba(0,0,0,.55),inset 0 2px 4px rgba(0,0,0,.35);margin:4px 0}
+.control-panel::-webkit-scrollbar-thumb,.info-frame::-webkit-scrollbar-thumb{border-radius:4px;background:rgba(40,52,68,.6);border-left:1px solid rgba(125,214,255,.10);border-right:1px solid rgba(255,174,32,.22);border-top:1px solid rgba(255,255,255,.14);border-bottom:.5px solid rgba(0,0,0,.22);box-shadow:0 1px 4px rgba(0,0,0,.4),inset 2px 0 4px rgba(125,214,255,.04),inset -2px 0 4px rgba(255,174,32,.08),inset 0 1px 0 rgba(255,255,255,.10),inset 0 -1px 0 rgba(0,0,0,.15)}
+.control-panel::-webkit-scrollbar-thumb:hover,.info-frame::-webkit-scrollbar-thumb:hover{background:rgba(50,64,82,.7);border-left-color:rgba(125,214,255,.18);border-right-color:rgba(255,174,32,.38);border-top-color:rgba(255,255,255,.22)}
+@supports (-moz-appearance:none){.control-panel,.info-frame{scrollbar-width:thin;scrollbar-color:rgba(125,214,255,.45) rgba(4,6,10,.6)}}
+</style>
+<script>{const q=new URLSearchParams(location.search);if(q.has('embed'))document.documentElement.classList.add('embed');}</script>
+<style>
+.preset-row{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:10px}
+.preset-row .act{margin:0;font-size:9px;letter-spacing:.08em}
+canvas#world{cursor:crosshair;touch-action:none}
+#railToggle{display:none}
+/* phone: the world fills the screen; the rail is a sheet behind a Controls button; readouts shrink */
+@media (max-width:760px){
+  .cin-title,.cin-hints,.cin-flank,.cin-tick{display:none !important}
+  .main-grid{top:.6rem;left:.5rem;right:.5rem;bottom:.5rem}
+  .app-title{max-width:calc(100% - 110px)}.app-title__name{font-size:17px}.app-title__mode{font-size:9.5px;margin-top:5px}.app-title__scope{font-size:8px}
+  #railToggle{display:block;position:fixed;top:12px;right:12px;z-index:60;font-family:'Orbitron',sans-serif;font-size:10px;font-weight:600;letter-spacing:.12em;padding:9px 12px;border-radius:6px;border:1px solid rgba(255,174,32,.4);background:linear-gradient(180deg,rgba(255,174,32,.18),rgba(160,104,32,.08));color:var(--gold)}
+  .cap-rail{position:fixed;left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:62vh;overflow-y:auto;transform:translateY(calc(100% + 24px));transition:transform .25s ease;z-index:55}
+  .cap-rail.open{transform:none}
+  .cap-rail .info-frame{flex:0 0 auto;overflow:visible}
+  .readout-band{left:2px;right:2px;bottom:2px}
+  .chips{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .card{height:30px;padding:4px 3px}.card-v,.card-v .katex{font-size:10.5px}
+  .preset-row .act{font-size:8.5px}
+}
+</style>
+</head>
+<body>
+<canvas id="world"></canvas>
+<button id="railToggle" onclick="document.getElementById('rail').classList.toggle('open');this.textContent=document.getElementById('rail').classList.contains('open')?'CLOSE':'CONTROLS'">CONTROLS</button>
+<div class="cin-grain" aria-hidden="true"></div>
+<div class="cin-flank cin-flank--left"><span class="cin-wordmark">PEIRASTES</span><span class="cin-version">v0.1</span></div>
+<div class="cin-title"><div class="cin-title__name">Field &amp; Flow</div><div class="cin-title__sub">Magnetism as a fluid · where it holds, where it breaks</div></div>
+<div class="cin-tick cin-tick--tl"></div><div class="cin-tick cin-tick--tr"></div><div class="cin-tick cin-tick--bl"></div><div class="cin-tick cin-tick--br"></div>
+
+<div class="main-grid">
+  <div class="app-title" id="appTitle">
+    <div class="app-title__name">Field &amp; Flow</div>
+    <div class="app-title__mode" id="modeLine"></div>
+    <div class="app-title__scope" id="scopeLine">Magnetism as a fluid &bull; Phase 0</div>
+  </div>
+
+  <div class="readout-band" id="rband">
+    <div class="section-label"><span id="bandHead">Elements 1 &amp; 2</span> <small id="bandSub"></small></div>
+    <div class="chips" id="chips"></div>
+  </div>
+
+  <div class="cap-rail" id="rail">
+    <div class="control-panel">
+      <div class="section-label">Module</div>
+      <div class="module-tab-row" role="tablist">
+        <button class="tab on" id="t-sf" onclick="sw('sf')">Same Field<small>currents column</small></button>
+        <button class="tab" id="t-ps" onclick="sw('ps')">Pulsating Sources<small>static column</small></button>
+        <button class="tab" id="t-fd" onclick="sw('fd')">Frame Dragging<small>spinning body</small></button>
+      </div>
+      <div class="section-label">View</div>
+      <div class="seg" id="viewSeg"><button class="seg-btn on" data-v="fluid">Fluid</button><button class="seg-btn" data-v="mag">Magnetic</button><button class="seg-btn" data-v="grav">Gravity</button></div>
+      <div class="section-label" id="couplingLab" style="display:none">Gravitomagnetic coupling</div>
+      <div class="seg" id="couplingSeg" style="display:none"><button class="seg-btn on" data-k="4">GR &middot; Mashhoon</button><button class="seg-btn" data-k="1">Heaviside 1893</button></div>
+      <div class="section-label" id="motionLab">Motion</div>
+      <div class="seg" id="motionSeg"><button class="seg-btn on" data-m="free">Free</button><button class="seg-btn" data-m="pinned">Pinned</button></div>
+      <div class="section-label">Setup <small id="setupHint">click to add &middot; drag &middot; right-click removes</small></div>
+      <div class="preset-row" id="presets"></div>
+      <div class="seg" id="placeSeg"></div>
+      <div class="section-label">Controls</div>
+      <div id="sliders"></div>
+      <div class="hint" id="termHint"></div>
+      <div class="btn-row"><button class="act" id="bPlay">PAUSE</button><button class="act" id="bReset">&#8634; RESET</button><button class="act" id="bClear">CLEAR</button></div>
+    </div>
+    <div class="info-frame">
+      <div class="mode-desc"><div class="md-title">Overview</div><div class="md-text" id="ovText"></div></div>
+      <div id="eqs"></div>
+      <div class="keysec"><div class="eq-l">Key</div><div id="key"></div></div>
+    </div>
+  </div>
+</div>
+<div class="cin-hints"><span><kbd>V</kbd>View</span><span><kbd>Space</kbd>Pause</span><span><kbd>R</kbd>Reset</span></div>
+
+<script>
+"use strict";
+// PHYSICS-BEGIN
+// Straight line elements perpendicular to the page: line vortices (fluid view) or long straight wires (magnetic
+// view). Positions in cm, y up. Each element has a sign s (+1 = counterclockwise circulation = current OUT of the
+// page; both give a counterclockwise field) and a shared strength: Gamma0 (cm^2/s) or I0 (A). Cores are Rankine:
+// radius a, solid-body rotation / uniform current density inside, so the field stays finite.
+//   Swirl per unit strength:  outside  z x d / (2 pi r^2)   inside  z x d / (2 pi a^2)          [1/cm]
+//   Fluid:     u = Gamma0 * swirl                                (cm/s)
+//   Magnetic:  B = mu0 I0 * swirl * 100                          (T; 100 cm per m)
+// The lines in BOTH views are contours of ONE potential: the stream function psi (fluid) = the vector potential A_z
+// (magnetic), up to the strength constant. So the two pictures are the same lines by construction.
+// Forces per unit length on element i, from the field of the others (its own field exerts no net force):
+//   Fluid (Kutta-Joukowski):  F = rho u x (Gamma z)      Magnetic:  F = I z x B
+// With identical u and B pictures these point in OPPOSITE directions.
+// Free motion: a vortex has no inertia of its own; it moves with the local flow (Helmholtz): dr/dt = u_others.
+//              A wire has mass per length lambda and obeys Newton: lambda d2r/dt2 = F.
+const FX = (() => {
+  const mu0 = 4e-7 * Math.PI, rho = 1000, TP = 2 * Math.PI;
+  function kern(dx, dy, a) { const q = 1 / (TP * Math.max(dx * dx + dy * dy, a * a)); return [-dy * q, dx * q]; }
+  // the matching potential, swirl = curl(pot z): -ln(r)/2pi outside; a parabola inside, continuous at r = a
+  function pot(dx, dy, a) { const r2 = dx * dx + dy * dy; return r2 >= a * a ? -0.5 * Math.log(r2) / TP : (-(r2 / (a * a) - 1) / 2 - Math.log(a)) / TP; }
+  function field(x, y, els, a, skip) {
+    let fx = 0, fy = 0;
+    for (let j = 0; j < els.length; j++) { if (j === skip) continue; const e = els[j], k = kern(x - e.x, y - e.y, a); fx += e.s * k[0]; fy += e.s * k[1]; }
+    return [fx, fy];
+  }
+  function potential(x, y, els, a) { let p = 0; for (const e of els) p += e.s * pot(x - e.x, y - e.y, a); return p; }
+  // vorticity / curl B per unit strength at a point: s / (pi a^2) inside each core, zero outside  [1/cm^2]
+  function curl(x, y, els, a) { let c = 0; for (const e of els) { const dx = x - e.x, dy = y - e.y; if (dx * dx + dy * dy < a * a) c += e.s / (Math.PI * a * a); } return c; }
+  function forceFluid(i, els, a, G0) {      // N/m
+    const f = field(els[i].x, els[i].y, els, a, i), ux = G0 * f[0] * 0.01, uy = G0 * f[1] * 0.01, G = els[i].s * G0 * 1e-4;
+    return [rho * G * uy, -rho * G * ux];
+  }
+  function forceMag(i, els, a, I0) {        // N/m
+    const f = field(els[i].x, els[i].y, els, a, i), Bx = mu0 * I0 * f[0] * 100, By = mu0 * I0 * f[1] * 100, I = els[i].s * I0;
+    return [-I * By, I * Bx];
+  }
+  function rk4(S, h, der) {
+    const add = (A, K, c) => A.map((q, i) => q.map((v, j) => v + c * K[i][j]));
+    const k1 = der(S), k2 = der(add(S, k1, h / 2)), k3 = der(add(S, k2, h / 2)), k4 = der(add(S, k3, h));
+    return S.map((q, i) => q.map((v, j) => v + (h / 6) * (k1[i][j] + 2 * k2[i][j] + 2 * k3[i][j] + k4[i][j])));
+  }
+  function stepFluid(els, a, G0, h, hold) {
+    const der = (S) => S.map((q, i) => {
+      if (i === hold) return [0, 0];
+      let fx = 0, fy = 0;
+      for (let j = 0; j < S.length; j++) { if (j === i) continue; const k = kern(q[0] - S[j][0], q[1] - S[j][1], a); fx += els[j].s * k[0]; fy += els[j].s * k[1]; }
+      return [G0 * fx, G0 * fy];
+    });
+    const S = rk4(els.map((e) => [e.x, e.y]), h, der);
+    els.forEach((e, i) => { e.x = S[i][0]; e.y = S[i][1]; });
+  }
+  function stepMag(els, a, I0, lam, h, hold) {
+    const der = (S) => {
+      const tmp = S.map((q, i) => ({ x: q[0], y: q[1], s: els[i].s }));
+      return S.map((q, i) => { if (i === hold) return [0, 0, 0, 0]; const F = forceMag(i, tmp, a, I0), m = lam * els[i].m; return [q[2], q[3], (100 * F[0]) / m, (100 * F[1]) / m]; });
+    };
+    const S = rk4(els.map((e) => [e.x, e.y, e.vx, e.vy]), h, der);
+    els.forEach((e, i) => { e.x = S[i][0]; e.y = S[i][1]; e.vx = i === hold ? 0 : S[i][2]; e.vy = i === hold ? 0 : S[i][3]; });
+  }
+  // wires that touch (centres within 2a) stick together: momentum and current add
+  function mergeTouching(els, a) {
+    for (let i = 0; i < els.length; i++) for (let j = i + 1; j < els.length; j++) {
+      const A = els[i], B = els[j];
+      if (Math.hypot(A.x - B.x, A.y - B.y) < 2 * a) {
+        const m = A.m + B.m;
+        els[i] = { x: (A.x * A.m + B.x * B.m) / m, y: (A.y * A.m + B.y * B.m) / m, vx: (A.vx * A.m + B.vx * B.m) / m, vy: (A.vy * A.m + B.vy * B.m) / m, s: A.s + B.s, m, trail: [] };
+        els.splice(j, 1); return true;
+      }
+    }
+    return false;
+  }
+  // two-element results (outside the cores, d >= 2a)
+  const pairSpeed = (s2, G0, d) => (Math.abs(s2) * G0) / (TP * d);                       // cm/s, each vortex
+  const pairOmega = (s1, s2, G0, d) => ((s1 + s2) * G0) / (TP * d * d);                   // rad/s, about the centre
+  const pairFluidF = (s1, s2, G0, d) => (rho * s1 * s2 * G0 * G0 * 1e-8) / (TP * d * 0.01);  // N/m, + = apart
+  const pairMagF = (s1, s2, I0, d) => (mu0 * s1 * s2 * I0 * I0) / (TP * d * 0.01);        // N/m, + = together
+  return { mu0, rho, kern, pot, field, potential, curl, forceFluid, forceMag, stepFluid, stepMag, mergeTouching, pairSpeed, pairOmega, pairFluidF, pairMagF };
+})();
+// Phase 0b: two spheres breathing in water (pulsating sources). Source i has volume flow Q_i(t) = Qa cos(w t + ph_i)
+// (m^3/s) and volume V_i(t) = V0 + (Qa/w) sin(w t + ph_i). Its flow is u = Q r_hat / (4 pi r^2): the field shape of a point
+// charge or a point mass. Linearized unsteady Bernoulli gives its pressure p = rho (dQ/dt) / (4 pi r), so sphere j feels
+//   F_j = -V_j grad p_i = rho V_j (dQ_i/dt) / (4 pi d^2)          (+ = away from i; swings both ways every cycle)
+// and on the time average (integrate by parts over a period):
+//   <F> = -rho <Q_i Q_j> / (4 pi d^2) = -rho Qa1 Qa2 cos(dph) / (8 pi d^2)   (in phase: TOGETHER; Bjerknes)
+// Charges: F = k q1 q2 / d^2 (like: APART). Same field shape, opposite sign; masses share the fluid's sign.
+const BJ = (() => {
+  const rho = 1000, k = 8.9875517923e9;
+  const Q = (Qa, w, ph, t) => Qa * Math.cos(w * t + ph);
+  const Qdot = (Qa, w, ph, t) => -Qa * w * Math.sin(w * t + ph);
+  const V = (V0, Qa, w, ph, t) => V0 + (w > 0 ? (Qa / w) * Math.sin(w * t + ph) : 0);
+  const fInst = (Vj, Qdoti, d) => (rho * Vj * Qdoti) / (4 * Math.PI * d * d);
+  const fAvg = (Qa1, Qa2, dph, d) => (-rho * Qa1 * Qa2 * Math.cos(dph)) / (8 * Math.PI * d * d);
+  const coulomb = (q1, q2, d) => (k * q1 * q2) / (d * d);
+  return { rho, k, Q, Qdot, V, fInst, fAvg, coulomb };
+})();
+// Gravity view (Phase 5). Convention: Mashhoon, "Gravitoelectromagnetism: A Brief Review" (2003, gr-qc/0311030),
+// linearized GR, slow motion: grad.E = 4 pi G rho (1.9), curl(B/2) = (4 pi G / c) j (1.9), F = -m E - 2 m (v/c) x B (1.11),
+// gyroscope precession Omega = B/c (1.24). Line masses lambda moving along their length at v = s beta c:
+//   E = 2 G lambda / d (outward; F = -m E pulls inward),  B/2 = 2 G lambda v / (c d) (azimuthal)
+//   => per length, + = apart:  F = (2 G lambda1 lambda2 / d) (-1 + kappa v1 v2 / c^2),  kappa = 4 (GR).
+// "Heaviside 1893" = the same with Maxwell's factors (charge ratio 1): kappa = 1. Either way parallel mass currents
+// REPEL gravitomagnetically, on top of a Newtonian attraction 1/(kappa beta^2) times larger (there is no neutral mass).
+const GEM = (() => {
+  const G = 6.674e-11, c = 2.998e8;
+  // force per length on element i from the others: [newton, gm] vectors (N/m), elements in cm, core a in cm
+  function force(i, els, a, lam, beta, kappa) {
+    let nx = 0, ny = 0, gx = 0, gy = 0;
+    for (let j = 0; j < els.length; j++) {
+      if (j === i) continue;
+      const dx = els[i].x - els[j].x, dy = els[i].y - els[j].y, q = 100 / Math.max(dx * dx + dy * dy, a * a);   // (d/r^2) in 1/m
+      const base = 2 * G * lam * lam * q;
+      nx -= base * dx; ny -= base * dy;                                                     // Newton: together
+      const gm = base * kappa * els[i].s * els[j].s * beta * beta; gx += gm * dx; gy += gm * dy;  // GM: parallel apart
+    }
+    return [[nx, ny], [gx, gy]];
+  }
+  const pair = (lam, beta, kappa, s1, s2, d_cm) => { const N = (2 * G * lam * lam) / (d_cm * 0.01); return { N: -N, GM: N * kappa * s1 * s2 * beta * beta }; };
+  // B_g (GR, T-like units of 1/s): B = 4 G lambda v / (c d) per line, as a vector; gyroscope Omega = |B|/c
+  function gyro(x, y, els, a, lam, beta) {
+    let bx = 0, by = 0;
+    for (const e of els) { const dx = x - e.x, dy = y - e.y, q = 100 / Math.max(dx * dx + dy * dy, a * a), B = 4 * G * lam * e.s * beta * q; bx += -dy * B; by += dx * B; }
+    return Math.hypot(bx, by) / c;
+  }
+  const newtonPoint = (m1, m2, d_cm) => (-G * m1 * m2) / (d_cm * 0.01) ** 2;   // + = apart
+  return { G, c, force, pair, gyro, newtonPoint };
+})();
+// Phase 5 step 4: a spinning body, seen in the meridional plane (spin axis = +y, x = distance from the axis,
+// z = out of the page). Distances in units of the body's radius R. All three views share one dipole shape
+//   D(x, y) = [3 (y_hat . r_hat) r_hat - y_hat] / r^3
+// and one azimuthal "velocity" (y_hat x r)/r^3 = -x z_hat / r^3:
+//   Fluid (Stokes rotlet: a sphere spinning at w in a viscous fluid):  u = w R^3 (y_hat x r)/r^3;  paddle = (1/2) curl u = (w/2) D
+//   Gravity (Mashhoon 1.5, 1.24): A_g = (G/c) J x r / r^3;  gyroscope Omega = B_g / c = (G J / (c^2 R^3)) D
+//   Magnetic (spinning charged shell, m = Q R^2 w / 3):  B = (mu0/4pi)(m/R^3) D;  classical Larmor Omega = (e / 2 m_e) B
+// Polar orbit of radius rho (in R): the orbit average of D is (0, 1/(2 rho^3)), so <Omega_LT> = G J / (2 c^2 a^3), along J.
+const FDX = (() => {
+  const G = 6.674e-11, c = 2.998e8, GM = 3.986004e14, Re = 6.378137e6, C = 8.034e37, wE = 7.2921e-5, J = C * wE;
+  const mu0 = 4e-7 * Math.PI, e = 1.602176634e-19, me = 9.1093837e-31, MASYR = 3.15576e7 * 206264806.2;
+  function D(x, y) { const r = Math.hypot(x, y), cy = y / r, r3 = r * r * r; return [(3 * cy * (x / r)) / r3, (3 * cy * cy - 1) / r3]; }
+  const uz = (x, y) => -x / Math.pow(Math.hypot(x, y), 3);             // azimuthal field per unit (w R) or per unit A-scale
+  const ltScale = () => (G * J) / (c * c * Re * Re * Re);              // rad/s per unit D
+  function orbitAvg(rho, n) { let ax = 0, ay = 0; for (let k = 0; k < n; k++) { const t = (2 * Math.PI * (k + 0.5)) / n, d = D(rho * Math.sin(t), rho * Math.cos(t)); ax += d[0]; ay += d[1]; } return [ax / n, ay / n]; }
+  const ltOrbit = (altKm) => (G * J) / (2 * c * c * Math.pow(Re + altKm * 1e3, 3));   // rad/s
+  const geodetic = (altKm) => (1.5 * Math.pow(GM, 1.5)) / (c * c * Math.pow(Re + altKm * 1e3, 2.5));  // rad/s
+  const shellMoment = (Q, R, w) => (Q * R * R * w) / 3;
+  return { G, c, GM, Re, J, mu0, e, me, MASYR, D, uz, ltScale, orbitAvg, ltOrbit, geodetic, shellMoment };
+})();
+// PHYSICS-END
+
+const cv = document.getElementById("world"), ctx = cv.getContext("2d");
+const $ = (id) => document.getElementById(id);
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const COL = { flow: "94,230,208", B: "255,174,32", grav: "185,150,255", F: "#46e08a", v: "#f4fbff", vort: "#5ee6d0", wire: "#d9934e", text: "rgba(232,232,232,0.92)", dim: "rgba(232,232,232,0.55)", probe: "#c9a7ff" };
+const VOID_INSET = 35, DELTA = 0.04;     // contour spacing in the potential (per unit strength)
+
+const PRESETS = {
+  like: [[-3, 0, 1], [3, 0, 1]],
+  opp: [[-3, -4, 1], [3, -4, -1]],
+  trio: [[0, 3.2, 1], [-2.77, -1.6, 1], [2.77, -1.6, 1]],
+  leap: [[-11, 3, 1], [-11, -3, -1], [-7, 3, 1], [-7, -3, -1]],
+};
+const P = { view: "fluid", motion: "free", place: 1, G0: 60, I0: 20, a: 0.5, lam: 7, rate: 1, preset: "like", kappa: 4, lamg: 1e4, beta: 0.1 };
+let layout = PRESETS.like.map(([x, y, s]) => ({ x, y, s }));
+let els = [], t = 0, playing = true, last = performance.now(), probe = { x: 6.5, y: 4.5, ang: 0 };
+let W = 0, H = 0, DPR = 1, UW = 0, OX = 0, OY = 0, S = 30, chipClock = 0, drag = null, downAt = null, tracers = [];
+
+function freshEls() { return layout.map((e) => ({ x: e.x, y: e.y, s: e.s, m: Math.abs(e.s) || 1, vx: 0, vy: 0, trail: [] })); }
+function resetRun() { els = freshEls(); t = 0; seedDye(); chips(); }
+const toPx = (x, y) => [OX + x * S, OY - y * S];
+const toCm = (px, py) => [(px - OX) / S, (OY - py) / S];
+
+// ---------- canvas ----------
+function resize() {
+  DPR = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight;
+  cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); measure();
+}
+function usableCX() { return UW / 2; }
+function measure() {
+  const r = $("rail").getBoundingClientRect(); UW = r.left > 200 && r.left < W ? r.left : W;
+  const tb = $("appTitle").getBoundingClientRect().bottom || 120, bt = $("rband").getBoundingClientRect().top || H - 120;
+  S = clamp(Math.min(UW, bt - tb + 120) / 26, 16, 44);
+  OX = usableCX(); OY = (tb + bt) / 2;
+}
+function viewBox() { const [x0, y1] = toCm(0, 0), [x1, y0] = toCm(UW, H); return { x0, x1, y0, y1 }; }
+
+// ---------- the shared field lines: contours of psi = A_z (marching squares) ----------
+function drawLines() {
+  const g = 7, nx = Math.ceil(W / g) + 1, ny = Math.ceil(H / g) + 1, v = new Float64Array(nx * ny);
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const [x, y] = toCm(i * g, j * g); v[j * nx + i] = FX.potential(x, y, els, P.a); }
+  const rgb = P.view === "fluid" ? COL.flow : P.view === "grav" ? COL.grav : COL.B;
+  ctx.beginPath();
+  for (let j = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) {
+    const a0 = v[j * nx + i], a1 = v[j * nx + i + 1], a2 = v[(j + 1) * nx + i + 1], a3 = v[(j + 1) * nx + i];
+    const lo = Math.min(a0, a1, a2, a3), hi = Math.max(a0, a1, a2, a3);
+    for (let k = Math.ceil(lo / DELTA - 0.5); (k + 0.5) * DELTA < hi; k++) {
+      const L = (k + 0.5) * DELTA, px = i * g, py = j * g, pts = [];
+      const ed = (va, vb, xa, ya, xb, yb) => { if ((va - L) * (vb - L) < 0) { const f = (L - va) / (vb - va); pts.push([xa + f * (xb - xa), ya + f * (yb - ya)]); } };
+      ed(a0, a1, px, py, px + g, py); ed(a1, a2, px + g, py, px + g, py + g); ed(a2, a3, px + g, py + g, px, py + g); ed(a3, a0, px, py + g, px, py);
+      for (let q = 0; q + 1 < pts.length; q += 2) { ctx.moveTo(pts[q][0], pts[q][1]); ctx.lineTo(pts[q + 1][0], pts[q + 1][1]); }
+    }
+  }
+  ctx.strokeStyle = `rgba(${rgb},0.42)`; ctx.lineWidth = 1.1; ctx.stroke();
+  // direction chevrons on a sparse grid (same direction in both views)
+  const ref = 1 / (2 * Math.PI * 3);
+  for (let py = 40; py < H; py += 62) for (let px = 40; px < UW - 10; px += 62) {
+    const [x, y] = toCm(px, py), f = FX.field(x, y, els, P.a, -1), m = Math.hypot(f[0], f[1]);
+    if (m < 1e-6) continue;
+    const al = clamp(0.12 + 0.35 * Math.log10(1 + (9 * m) / ref), 0.1, 0.7), ux = f[0] / m, uy = -f[1] / m;
+    ctx.strokeStyle = `rgba(${rgb},${al})`; ctx.lineWidth = 1.4; ctx.beginPath();
+    ctx.moveTo(px - 5 * ux - 4 * uy, py - 5 * uy + 4 * ux); ctx.lineTo(px + 3 * ux, py + 3 * uy); ctx.lineTo(px - 5 * ux + 4 * uy, py - 5 * uy - 4 * ux); ctx.stroke();
+  }
+}
+
+// ---------- dye (fluid view only: a magnetic field does not flow) ----------
+// Smoke-style dye borrowed from the Navier-Stokes Smoke Simulator: a density field on a coarse grid, carried
+// semi-Lagrangian (trace each cell back along the flow, RK2, and sample bilinearly). Here the velocity is the exact
+// ideal-flow field, so there is no pressure solve: the dye just shows where the fluid goes. It starts as bands
+// 1.2 cm apart; new banded fluid flows in at the edges.
+const DY = { g: 5, nx: 0, ny: 0, c: null, n: null, off: document.createElement("canvas"), img: null };
+const band = (x, y) => { const q = Math.sin((y * Math.PI) / 1.2); return 0.5 + 0.5 * Math.tanh(4 * q); };
+function seedDye() {
+  DY.nx = Math.ceil(W / DY.g) + 1; DY.ny = Math.ceil(H / DY.g) + 1; DY.c = new Float32Array(DY.nx * DY.ny); DY.n = new Float32Array(DY.nx * DY.ny);
+  for (let j = 0; j < DY.ny; j++) for (let i = 0; i < DY.nx; i++) { const [x, y] = toCm(i * DY.g, j * DY.g); DY.c[j * DY.nx + i] = band(x, y); }
+  DY.off.width = DY.nx; DY.off.height = DY.ny; DY.img = DY.off.getContext("2d").createImageData(DY.nx, DY.ny);
+}
+function sampleDye(gx, gy) {
+  if (gx < 0 || gy < 0 || gx > DY.nx - 1 || gy > DY.ny - 1) { const [x, y] = toCm(gx * DY.g, gy * DY.g); return band(x, y); }
+  const i = Math.min(Math.floor(gx), DY.nx - 2), j = Math.min(Math.floor(gy), DY.ny - 2), fx = gx - i, fy = gy - j, c = DY.c, n = DY.nx;
+  return (c[j * n + i] * (1 - fx) + c[j * n + i + 1] * fx) * (1 - fy) + (c[(j + 1) * n + i] * (1 - fx) + c[(j + 1) * n + i + 1] * fx) * fy;
+}
+function advectDye(h) {
+  if (!DY.c || h <= 0) return;
+  for (let j = 0; j < DY.ny; j++) for (let i = 0; i < DY.nx; i++) {
+    const [x, y] = toCm(i * DY.g, j * DY.g), f1 = FX.field(x, y, els, P.a, -1);
+    const xm = x - 0.5 * h * P.G0 * f1[0], ym = y - 0.5 * h * P.G0 * f1[1], f2 = FX.field(xm, ym, els, P.a, -1);
+    const xb = x - h * P.G0 * f2[0], yb = y - h * P.G0 * f2[1];
+    DY.n[j * DY.nx + i] = sampleDye((OX + xb * S) / DY.g, (OY - yb * S) / DY.g);
+  }
+  const tmp = DY.c; DY.c = DY.n; DY.n = tmp;
+}
+function drawDye() {
+  if (!DY.img) return;
+  const d = DY.img.data;
+  for (let k = 0; k < DY.c.length; k++) { const c = DY.c[k]; d[4 * k] = 70 + 120 * c; d[4 * k + 1] = 150 + 90 * c; d[4 * k + 2] = 170 + 60 * c; d[4 * k + 3] = 10 + 46 * c; }
+  DY.off.getContext("2d").putImageData(DY.img, 0, 0);
+  ctx.imageSmoothingEnabled = true; ctx.drawImage(DY.off, 0, 0, DY.nx * DY.g, DY.ny * DY.g);
+}
+
+// ---------- elements, arrows, probe ----------
+function arrow(x, y, dx, dy, col, w) {
+  const L = Math.hypot(dx, dy); if (L < 3) return;
+  const ux = dx / L, uy = dy / L, hx = x + dx, hy = y + dy;
+  ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = w || 2.4;
+  ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(hx - 7 * ux, hy - 7 * uy); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(hx - 10 * ux - 5 * uy, hy - 10 * uy + 5 * ux); ctx.lineTo(hx - 10 * ux + 5 * uy, hy - 10 * uy - 5 * ux); ctx.closePath(); ctx.fill();
+}
+function drawElement(e, i) {
+  const [x, y] = toPx(e.x, e.y), r = Math.max(P.a * S, 9) * (Math.abs(e.s) > 1 ? 1.25 : 1);
+  if (P.view === "fluid") {
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r * 1.6);
+    g.addColorStop(0, "rgba(94,230,208,0.55)"); g.addColorStop(0.6, "rgba(94,230,208,0.18)"); g.addColorStop(1, "rgba(94,230,208,0)");
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r * 1.6, 0, 2 * Math.PI); ctx.fill();
+    // a turning arc shows the sense of rotation (canvas y is down, so counterclockwise = negative angles)
+    const sp = Math.sign(e.s) || 0, a0 = -sp * t * 2.2;
+    ctx.strokeStyle = COL.vort; ctx.lineWidth = 2;
+    for (let k = 0; k < 2; k++) {
+      const st = a0 + k * Math.PI, en = st - sp * 2.1;
+      ctx.beginPath(); ctx.arc(x, y, r * 0.85, Math.min(st, en), Math.max(st, en)); ctx.stroke();
+      const hx = x + r * 0.85 * Math.cos(en), hy = y + r * 0.85 * Math.sin(en), tx = sp * Math.sin(en), ty = -sp * Math.cos(en);
+      ctx.fillStyle = COL.vort; ctx.beginPath(); ctx.moveTo(hx + 4 * tx, hy + 4 * ty); ctx.lineTo(hx - 3 * tx - 3 * Math.cos(en), hy - 3 * ty - 3 * Math.sin(en)); ctx.lineTo(hx - 3 * tx + 3 * Math.cos(en), hy - 3 * ty + 3 * Math.sin(en)); ctx.fill();
+    }
+  } else if (P.view === "grav") {
+    const g = ctx.createRadialGradient(x - r * 0.3, y - r * 0.3, 1, x, y, r);
+    g.addColorStop(0, "#efe6ff"); g.addColorStop(1, "#4a3a78");
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 2 * Math.PI); ctx.fill();
+    ctx.strokeStyle = "rgba(200,180,255,0.8)"; ctx.lineWidth = 1; ctx.stroke();
+    ctx.strokeStyle = "#140c26"; ctx.fillStyle = "#140c26"; ctx.lineWidth = 2;
+    if (e.s > 0) { ctx.beginPath(); ctx.arc(x, y, r * 0.22, 0, 2 * Math.PI); ctx.fill(); }
+    else if (e.s < 0) { const q = r * 0.42; ctx.beginPath(); ctx.moveTo(x - q, y - q); ctx.lineTo(x + q, y + q); ctx.moveTo(x + q, y - q); ctx.lineTo(x - q, y + q); ctx.stroke(); }
+  } else {
+    const g = ctx.createRadialGradient(x - r * 0.3, y - r * 0.3, 1, x, y, r);
+    g.addColorStop(0, "#f3c08a"); g.addColorStop(1, e.s === 0 ? "#555" : "#8a4f22");
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 2 * Math.PI); ctx.fill();
+    ctx.strokeStyle = "rgba(255,210,160,0.8)"; ctx.lineWidth = 1; ctx.stroke();
+    ctx.strokeStyle = "#1a0e06"; ctx.fillStyle = "#1a0e06"; ctx.lineWidth = 2;
+    if (e.s > 0) { ctx.beginPath(); ctx.arc(x, y, r * 0.22, 0, 2 * Math.PI); ctx.fill(); }
+    else if (e.s < 0) { const q = r * 0.42; ctx.beginPath(); ctx.moveTo(x - q, y - q); ctx.lineTo(x + q, y + q); ctx.moveTo(x + q, y - q); ctx.lineTo(x - q, y + q); ctx.stroke(); }
+  }
+  ctx.font = "600 11px 'Share Tech Mono',monospace"; ctx.fillStyle = COL.text; ctx.textBaseline = "alphabetic";
+  const lab = String(i + 1) + (Math.abs(e.s) > 1 ? ` (${Math.abs(e.s)}×)` : "");
+  ctx.fillText(lab, x + r + 4, y - r - 2);
+}
+function drawTrails() {
+  for (const e of els) {
+    if (e.trail.length < 2) continue;
+    ctx.strokeStyle = P.view === "fluid" ? "rgba(94,230,208,0.35)" : "rgba(217,147,78,0.45)"; ctx.lineWidth = 1.5; ctx.setLineDash([3, 4]);
+    ctx.beginPath(); e.trail.forEach((q, k) => { const [x, y] = toPx(q[0], q[1]); k ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.stroke(); ctx.setLineDash([]);
+  }
+}
+// per-element velocity (cm/s) for the arrows and chips
+function velOf(i) {
+  if (P.view === "grav") return [0, 0];
+  if (P.view === "mag") return [els[i].vx, els[i].vy];
+  if (P.motion === "pinned" || (drag && drag.k === i)) return [0, 0];
+  const f = FX.field(els[i].x, els[i].y, els, P.a, i); return [P.G0 * f[0], P.G0 * f[1]];
+}
+function forceOf(i) {
+  if (P.view === "grav") { const f = GEM.force(i, els, P.a, P.lamg, P.beta, P.kappa); return [f[0][0] + f[1][0], f[0][1] + f[1][1]]; }
+  return P.view === "fluid" ? FX.forceFluid(i, els, P.a, P.G0) : FX.forceMag(i, els, P.a, P.I0);
+}
+function refForce() { if (P.view === "grav") return Math.abs(GEM.pair(P.lamg, 0, 4, 1, 1, 6).N); return P.view === "fluid" ? Math.abs(FX.pairFluidF(1, 1, P.G0, 6)) : Math.abs(FX.pairMagF(1, 1, P.I0, 6)); }
+function drawArrows() {
+  const showF = P.motion === "pinned" || P.view === "mag", showV = P.motion === "free";
+  const Fr = refForce(), vr = P.view === "fluid" ? FX.pairSpeed(1, P.G0, 6) : 3;
+  els.forEach((e, i) => {
+    const [x, y] = toPx(e.x, e.y);
+    if (showF) { const F = forceOf(i), m = Math.hypot(F[0], F[1]); if (m > 0) { const L = clamp(46 * Math.sqrt(m / Fr), 0, 110); arrow(x, y, (F[0] / m) * L, (-F[1] / m) * L, COL.F, 2.6); } }
+    if (P.view === "grav") {   // the gravitomagnetic part alone, violet, on its own (magnified) scale
+      const gm = GEM.force(i, els, P.a, P.lamg, P.beta, P.kappa)[1], m = Math.hypot(gm[0], gm[1]), ref = Math.abs(GEM.pair(P.lamg, Math.max(P.beta, 1e-3), P.kappa, 1, 1, 6).GM);
+      if (m > 0) { const L = clamp(40 * Math.sqrt(m / ref), 0, 100); arrow(x + 12 * (gm[1] / m), y + 12 * (gm[0] / m), (gm[0] / m) * L, (-gm[1] / m) * L, `rgb(${COL.grav})`, 2.2); }
+    }
+    if (showV) { const v = velOf(i), m = Math.hypot(v[0], v[1]); if (m > 1e-4) { const L = clamp(40 * Math.sqrt(m / vr), 0, 100), ux = v[0] / m, uy = -v[1] / m, o = showF ? 11 : 0; arrow(x - o * uy, y + o * ux, ux * L, uy * L, COL.v, 2); } }   // offset beside the force arrow when both show
+  });
+}
+function probeRate() {
+  if (P.view === "grav") return 0;   // the gyroscope precesses about an in-plane axis: read it off the chip     // fluid: paddle turns at omega/2 (rad/s);  magnetic: the curl meter reads mu0 J / 2 (T/m)
+  const c = FX.curl(probe.x, probe.y, els, P.a);
+  return P.view === "fluid" ? (P.G0 * c) / 2 : (FX.mu0 * P.I0 * c * 1e4) / 2;
+}
+function drawProbe() {
+  const [x, y] = toPx(probe.x, probe.y), R = 15;
+  ctx.strokeStyle = COL.probe; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(x, y, R + 3, 0, 2 * Math.PI); ctx.globalAlpha = 0.35; ctx.stroke(); ctx.globalAlpha = 1;
+  ctx.lineWidth = 2.2;
+  for (let k = 0; k < 4; k++) { const an = -probe.ang + (k * Math.PI) / 2; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + R * Math.cos(an), y + R * Math.sin(an)); ctx.stroke(); }
+  ctx.fillStyle = COL.probe; ctx.beginPath(); ctx.arc(x, y, 2.5, 0, 2 * Math.PI); ctx.fill();
+  ctx.font = "10px 'Share Tech Mono',monospace"; ctx.fillStyle = "rgba(201,167,255,0.8)";
+  ctx.fillText(P.view === "fluid" ? "paddle wheel" : P.view === "grav" ? "gyroscope" : "curl meter", x + R + 6, y + 4);
+}
+function drawScale() {
+  const [, , ] = []; const L = 5 * S, x = VOID_INSET, y = $("rband").getBoundingClientRect().top - 18;
+  ctx.strokeStyle = "rgba(232,232,232,0.5)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + L, y); ctx.moveTo(x, y - 4); ctx.lineTo(x, y + 4); ctx.moveTo(x + L, y - 4); ctx.lineTo(x + L, y + 4); ctx.stroke();
+  ctx.font = "10px 'Share Tech Mono',monospace"; ctx.fillStyle = "rgba(232,232,232,0.6)"; ctx.fillText("5 cm", x + L + 6, y + 3);
+}
+
+// ---------- KaTeX chips ----------
+function ktx(tex) { if (!window.katex) return null; try { return katex.renderToString(tex, { throwOnError: false, displayMode: false }); } catch (e) { return null; } }
+function sig3(x) {
+  if (!isFinite(x)) return "\\infty"; if (Math.abs(x) < 5e-13) return "0";
+  const a = Math.abs(x); if (a >= 1e-3 && a < 1e4) { const s = x.toPrecision(3); return s.includes("e") ? String(Number(s)) : s; }
+  const e = Math.floor(Math.log10(a)), m = x / Math.pow(10, e); return `${m.toFixed(2)}\\times10^{${e}}`;
+}
+function fmt(x) { const a = Math.abs(x); if (a < 5e-13) return "0"; if (a >= 1e-3 && a < 1e4) { const s = x.toPrecision(3); return s.includes("e") ? String(Number(s)) : s; } return x.toExponential(2); }
+function chip(tex, plain, col) { const r = ktx(tex); return `<div class="card"><span class="card-v" style="color:${col}">${r !== null ? r : plain}</span></div>`; }
+function pairInfo() {
+  if (els.length !== 2) return null;
+  const A = els[0], B = els[1], d = Math.hypot(A.x - B.x, A.y - B.y);
+  return { d, ok: d >= 2 * P.a, ux: (A.x - B.x) / d, uy: (A.y - B.y) / d };
+}
+function chips() {
+  if (MOD === "ps") return chipsPS();
+  if (MOD === "fd") return chipsFD();
+  if (P.view === "grav") return chipsGrav();
+  const fl = P.view === "fluid", pi = pairInfo(), n = els.length, out = [];
+  out.push(fl ? chip(`\\Gamma = ${sig3(P.G0)}\\,\\text{cm}^2\\!/\\text{s}`, `Γ = ${fmt(P.G0)} cm²/s`, COL.vort) : chip(`I = ${sig3(P.I0)}\\,\\text{A}`, `I = ${fmt(P.I0)} A`, COL.wire));
+  out.push(pi ? chip(`d = ${sig3(pi.d)}\\,\\text{cm}`, `d = ${fmt(pi.d)} cm`, COL.text) : chip(`n = ${n}`, `n = ${n}`, COL.text));
+  const useF = P.motion === "pinned" || !fl;
+  if (n >= 1) {
+    if (useF && P.motion === "pinned") { const F = forceOf(0); out.push(chip(`F_1/L = ${sig3(1000 * Math.hypot(F[0], F[1]))}\\,\\text{mN/m}`, `F₁/L = ${fmt(1000 * Math.hypot(F[0], F[1]))} mN/m`, COL.F)); }
+    else { const v = velOf(0); out.push(chip(`|v_1| = ${sig3(Math.hypot(v[0], v[1]))}\\,\\text{cm/s}`, `|v₁| = ${fmt(Math.hypot(v[0], v[1]))} cm/s`, COL.v)); }
+  } else out.push(chip(`\\text{add an element}`, "add an element", COL.dim));
+  // pair theory for the same quantity
+  if (pi && pi.ok) {
+    const s1 = els[0].s, s2 = els[1].s;
+    if (P.motion === "pinned") {
+      const F = fl ? FX.pairFluidF(s1, s2, P.G0, pi.d) : FX.pairMagF(s1, s2, P.I0, pi.d);
+      out.push(chip(`\\text{theory } ${sig3(1000 * Math.abs(F))}\\,\\text{mN/m}`, `theory ${fmt(1000 * Math.abs(F))} mN/m`, COL.F));
+    } else if (fl) {
+      out.push(chip(`\\tfrac{\\Gamma}{2\\pi d} = ${sig3(FX.pairSpeed(s2, P.G0, pi.d))}\\,\\text{cm/s}`, `Γ/2πd = ${fmt(FX.pairSpeed(s2, P.G0, pi.d))} cm/s`, COL.v));
+    } else { const F = forceOf(0); out.push(chip(`F_1/L = ${sig3(1000 * Math.hypot(F[0], F[1]))}\\,\\text{mN/m}`, `F₁/L = ${fmt(1000 * Math.hypot(F[0], F[1]))} mN/m`, COL.F)); }
+    // what the pair does
+    let word;
+    if (P.motion === "free" && fl) word = s1 + s2 === 0 ? "travel side by side" : "orbit each other";
+    else { const F = forceOf(0), along = F[0] * pi.ux + F[1] * pi.uy; word = along > 0 ? "pushed apart" : "pulled together"; }
+    out.push(chip(`\\text{${word}}`, word, P.motion === "free" && fl ? COL.vort : COL.F));
+  } else { out.push(chip(`\\text{pair theory: n = 2}`, "pair theory: n = 2", COL.dim)); out.push(chip(`t = ${sig3(t)}\\,\\text{s}`, `t = ${fmt(t)} s`, COL.dim)); }
+  const pr = probeRate();
+  out.push(fl ? chip(`\\tfrac{\\omega}{2} = ${sig3(pr)}\\,\\text{rad/s}`, `ω/2 = ${fmt(pr)} rad/s`, COL.probe) : chip(`\\tfrac{\\mu_0 J}{2} = ${sig3(pr)}\\,\\text{T/m}`, `µ0J/2 = ${fmt(pr)} T/m`, COL.probe));
+  $("chips").innerHTML = out.join("");
+}
+
+// ---------- text, equations, key ----------
+const OV = {
+  fluid_free: `<p>Line vortices in an ideal fluid. The lines are <b>streamlines</b>; the banded dye is carried by the flow. Each vortex swirls the fluid at <b>u = Γ/2πr</b>, the same form as the field of a wire.</p><p>A vortex has no inertia of its own: it simply <b>rides the flow</b> the others make (Helmholtz). Like vortices <b>orbit</b> their centre; an opposite pair <b>travels side by side</b>. Switch to <b>Magnetic</b>: the same lines, a different motion.</p>`,
+  fluid_pinned: `<p>Now hold the vortices in place, as if each were bound to a spinning cylinder. The fluid pushes on a held vortex: the <b>Kutta–Joukowski</b> force, the force that lifts a wing.</p><p>Like vortices are <b>pushed apart</b>: between them their flows cancel, so the fluid there is slow and its pressure high (Bernoulli). Two parallel wires make the <b>same field</b> and <b>attract</b>. Same lines, opposite force.</p>`,
+  mag_free: `<p>Long straight wires, current out of (⊙) or into (⊗) the page. The lines are <b>B</b>: contour for contour the same lines as the fluid's streamlines.</p><p>But parallel currents <b>attract</b> and opposite currents <b>repel</b> (F = IL×B), the reverse of the held vortices. And a wire has mass: it <b>accelerates</b> (Newton), closes in, and the two merge. A vortex has no such inertia; it rides the flow. The field does not flow either, so there is no dye here.</p>`,
+  mag_pinned: `<p>Wires held in place: the green arrows are the magnetic force per metre. Parallel currents <b>pull together</b>, opposite currents <b>push apart</b>.</p><p>Flip to <b>Fluid</b> with Pinned on: the same lines, and every force arrow reverses.</p>`,
+};
+const PROBE_NOTE = `<p class="md-note">Drag the ${"<b>paddle wheel</b>"}: in the swirl beside a vortex it does <b>not</b> spin. The flow there is irrotational, just as curl B = 0 outside a wire. Only inside a core does it turn, at half the vorticity (half of µ₀J).</p>`;
+const EQS = {
+  fluid_free: [["Same field", String.raw`\mathbf u = \frac{\Gamma}{2\pi r}\,\hat{\boldsymbol\theta}\quad\leftrightarrow\quad \mathbf B = \frac{\mu_0 I}{2\pi r}\,\hat{\boldsymbol\theta}`],
+    ["One set of lines", String.raw`\psi = -\frac{\Gamma}{2\pi}\ln r\quad\leftrightarrow\quad A_z = -\frac{\mu_0 I}{2\pi}\ln r`],
+    ["A vortex rides the flow", String.raw`\frac{d\mathbf r_i}{dt} = \mathbf u_{\text{others}}(\mathbf r_i)`],
+    ["Two vortices", String.raw`v = \frac{\Gamma}{2\pi d},\qquad \Omega = \frac{\Gamma_1+\Gamma_2}{2\pi d^2}`]],
+  fluid_pinned: [["Same field", String.raw`\mathbf u = \frac{\Gamma}{2\pi r}\,\hat{\boldsymbol\theta}\quad\leftrightarrow\quad \mathbf B = \frac{\mu_0 I}{2\pi r}\,\hat{\boldsymbol\theta}`],
+    ["Force on a held vortex", String.raw`\frac{\mathbf F}{L} = \rho\,\mathbf u\times\Gamma\hat{\mathbf z}`],
+    ["Two held vortices", String.raw`\frac{F}{L} = \frac{\rho\,\Gamma_1\Gamma_2}{2\pi d}\quad\text{(apart)}`],
+    ["Two wires, same field", String.raw`\frac{F}{L} = \frac{\mu_0 I_1 I_2}{2\pi d}\quad\text{(together)}`]],
+  mag_free: [["Same field", String.raw`\mathbf B = \frac{\mu_0 I}{2\pi r}\,\hat{\boldsymbol\theta}\quad\leftrightarrow\quad \mathbf u = \frac{\Gamma}{2\pi r}\,\hat{\boldsymbol\theta}`],
+    ["Force on a wire", String.raw`\frac{\mathbf F}{L} = I\,\hat{\mathbf z}\times\mathbf B`],
+    ["Two wires", String.raw`\frac{F}{L} = \frac{\mu_0 I_1 I_2}{2\pi d}\quad\text{(together)}`],
+    ["A wire obeys Newton", String.raw`\lambda\,\frac{d^2\mathbf r_i}{dt^2} = \frac{\mathbf F_i}{L}`]],
+  mag_pinned: [["Same field", String.raw`\mathbf B = \frac{\mu_0 I}{2\pi r}\,\hat{\boldsymbol\theta}\quad\leftrightarrow\quad \mathbf u = \frac{\Gamma}{2\pi r}\,\hat{\boldsymbol\theta}`],
+    ["Force on a wire", String.raw`\frac{\mathbf F}{L} = I\,\hat{\mathbf z}\times\mathbf B`],
+    ["Two wires", String.raw`\frac{F}{L} = \frac{\mu_0 I_1 I_2}{2\pi d}\quad\text{(together)}`],
+    ["Two held vortices, same field", String.raw`\frac{F}{L} = \frac{\rho\,\Gamma_1\Gamma_2}{2\pi d}\quad\text{(apart)}`]],
+};
+const PROBE_EQ = [["Paddle wheel / curl meter", String.raw`\Omega_\text{p} = \tfrac12\,\omega = \tfrac12(\nabla\times\mathbf u)\quad\leftrightarrow\quad \tfrac12(\nabla\times\mathbf B) = \tfrac12\mu_0 J`]];
+const key = () => `${P.view}_${P.motion}`;
+function drawEqs() {
+  const list = MOD === "fd" ? EQS_FD[FDS.view] : MOD === "ps" ? EQS_PS[PS.view] : EQS[key()].concat(P.view === "grav" ? [] : PROBE_EQ);
+  $("eqs").innerHTML = list.map((e, i) => `<div class="eq-l">${e[0]}</div><div class="eq-card" id="eq${i}"></div>`).join("");
+  list.forEach((e, i) => { const el = $("eq" + i); if (window.katex) katex.render(e[1], el, { displayMode: true, throwOnError: false }); else el.textContent = e[1]; });
+}
+window.renderEq = () => { drawEqs(); chips(); };
+function keyHTML() {
+  if (P.view === "grav") return keyGrav();
+  const row = (sw, txt) => `<div class="keyrow">${sw}<span>${txt}</span></div>`, fl = P.view === "fluid";
+  return row(`<i style="border-color:rgb(${fl ? COL.flow : COL.B})"></i>`, fl ? "streamlines (contours of ψ); closer = faster flow" : "B-field lines (contours of A_z); closer = stronger B")
+    + (fl ? row(`<i style="border-color:rgba(160,230,225,.8)"></i>`, "dye carried by the flow (banded at the start)") + row(`<i class="dot" style="background:${COL.vort}"></i>`, "vortex core; the arcs turn with its sense of rotation")
+          : row(`<i class="sym" style="color:${COL.wire}">⊙</i>`, "wire, current out of the page (⊗ = into)"))
+    + row(`<i style="border-color:${COL.F}"></i>`, fl ? "force on a held vortex (Kutta–Joukowski)" : "magnetic force per metre")
+    + row(`<i style="border-color:${COL.v}"></i>`, "velocity")
+    + row(`<i class="sym" style="color:${COL.probe}">✣</i>`, fl ? "paddle wheel: turns at half the local vorticity" : "curl meter: reads half of curl B = µ₀J/2");
+}
+
+// ---------- controls ----------
+const SL = {
+  G0: { lab: "circulation Γ", min: 10, max: 200, step: 1, u: "cm²/s" },
+  I0: { lab: "current I", min: 1, max: 100, step: 1, u: "A" },
+  a: { lab: "core radius a", min: 0.2, max: 1.5, step: 0.05, u: "cm" },
+  lam: { lab: "wire mass λ", min: 1, max: 50, step: 1, u: "g/m" },
+  rate: { lab: "time rate", min: 0.1, max: 3, step: 0.05, u: "×" },
+  lamg: { lab: "line mass λ", min: 1000, max: 100000, step: 1000, u: "kg/m" },
+  beta: { lab: "speed v/c", min: 0, max: 0.5, step: 0.01, u: "" },
+};
+function sliderList() { if (P.view === "grav") return ["lamg", "beta", "a"]; return P.view === "fluid" ? ["G0", "a", "rate"] : P.motion === "free" ? ["I0", "a", "lam", "rate"] : ["I0", "a"]; }
+function svText(id) { if (id === "beta") return `${P.beta.toFixed(2)}${P.beta > 0.2 ? " (outside slow motion)" : ""}`; if (id === "lamg") return `${fmt(P.lamg)} kg/m`; return id === "rate" ? `${P.rate.toFixed(2)}× real` : `${fmt(P[id])} ${SL[id].u}`; }
+function buildControls() {
+  const list = sliderList();
+  $("sliders").innerHTML = list.map((id) => { const s = SL[id]; return `<div class="slider-row"><span class="sl">${s.lab}</span><input type="range" id="s_${id}" min="${s.min}" max="${s.max}" step="${s.step}" value="${P[id]}"><span class="sv" id="v_${id}">${svText(id)}</span></div>`; }).join("");
+  list.forEach((id) => { $("s_" + id).oninput = (e) => { P[id] = +e.target.value; $("v_" + id).textContent = svText(id); termHint(); chips(); }; });
+  const fl = P.view === "fluid";
+  $("placeSeg").innerHTML = [[1, fl ? "add ↺ counter-cw" : P.view === "grav" ? "add ⊙ moving out" : "add ⊙ out"], [-1, fl ? "add ↻ clockwise" : P.view === "grav" ? "add ⊗ moving in" : "add ⊗ in"]].map(([s, txt]) => `<button class="seg-btn${P.place === s ? " on" : ""}" data-s="${s}">${txt}</button>`).join("");
+  [...$("placeSeg").children].forEach((b) => (b.onclick = () => { P.place = +b.dataset.s; buildControls(); }));
+  termHint();
+}
+function termHint() {
+  if (MOD === "ps") return termHintPS();
+  if (MOD === "fd") return termHintFD();
+  if (P.view === "grav") { const pi = pairInfo(); $("termHint").textContent = pi ? `Pair: Newton ${fmt(Math.abs(GEM.pair(P.lamg, P.beta, P.kappa, els[0].s, els[1].s, pi.d).N) * 1e3)} mN/m together; gravitomagnetic part ${fmt(Math.abs(GEM.pair(P.lamg, P.beta, P.kappa, els[0].s, els[1].s, pi.d).GM) * 1e3)} mN/m ${els[0].s * els[1].s > 0 ? "apart" : "together"}` : "Pair formulas need exactly two elements."; return; }
+  const pi = pairInfo(), fl = P.view === "fluid";
+  if (!pi) { $("termHint").textContent = "Pair formulas need exactly two elements."; return; }
+  const s1 = els[0].s, s2 = els[1].s;
+  if (fl && P.motion === "free") {
+    const Om = FX.pairOmega(s1, s2, P.G0, pi.d);
+    $("termHint").textContent = s1 + s2 === 0 ? `Pair theory: they travel at Γ/2πd = ${fmt(FX.pairSpeed(s2, P.G0, pi.d))} cm/s` : `Pair theory: Ω = ${fmt(Om)} rad/s, one orbit in ${fmt((2 * Math.PI) / Math.abs(Om))} s`;
+  } else if (fl) $("termHint").textContent = `Pair theory: ρΓ²/2πd = ${fmt(1000 * Math.abs(FX.pairFluidF(s1, s2, P.G0, pi.d)))} mN/m (water)`;
+  else $("termHint").textContent = `Pair theory: µ₀I²/2πd = ${fmt(1000 * Math.abs(FX.pairMagF(s1, s2, P.I0, pi.d)))} mN/m`;
+}
+function enter() {
+  if (MOD === "ps") return enterPS();
+  if (MOD === "fd") return enterFD();
+  setViewLabels(["fluid", "Fluid"], ["mag", "Magnetic"], ["grav", "Gravity"]); const gv = P.view === "grav"; if (gv) P.motion = "pinned";
+  $("motionLab").style.display = gv ? "none" : ""; $("motionSeg").style.display = gv ? "none" : ""; $("placeSeg").style.display = ""; $("couplingLab").style.display = gv ? "" : "none"; $("couplingSeg").style.display = gv ? "" : "none"; [...$("couplingSeg").children].forEach((c) => c.classList.toggle("on", +c.dataset.k === P.kappa)); $("bClear").style.display = "";
+  $("setupHint").innerHTML = innerWidth < 760 ? "tap to add &middot; drag &middot; CLEAR empties" : "click to add &middot; drag &middot; right-click removes"; $("scopeLine").innerHTML = "Magnetism as a fluid &bull; Phase 0"; buildPresets();
+  $("modeLine").textContent = `${P.view === "fluid" ? "Fluid · line vortices" : "Magnetic · straight wires"} · ${P.motion === "free" ? "free" : "held in place"}`;
+  $("ovText").innerHTML = OV[key()] + (P.view === "grav" ? "" : PROBE_NOTE);
+  $("key").innerHTML = keyHTML();
+  $("bandHead").textContent = "Elements 1 & 2"; $("modeLine").textContent = P.view === "grav" ? `Gravity · moving line masses · ${P.kappa === 4 ? "GR (Mashhoon)" : "Heaviside 1893"}` : `${P.view === "fluid" ? "Fluid · line vortices" : "Magnetic · straight wires"} · ${P.motion === "free" ? "free" : "held in place"}`;
+  $("bandSub").textContent = P.motion === "pinned" ? "force on 1, from 2" : P.view === "fluid" ? "speed of 1" : "wires: force and motion of 1";
+  [...$("viewSeg").children].forEach((b) => b.classList.toggle("on", b.dataset.v === P.view));
+  [...$("motionSeg").children].forEach((b) => b.classList.toggle("on", b.dataset.m === P.motion));
+  buildControls(); drawEqs(); resetRun(); termHint();
+}
+[...$("viewSeg").children].forEach((b) => (b.onclick = () => { if (MOD === "ps") PS.view = b.dataset.v; else if (MOD === "fd") FDS.view = b.dataset.v; else P.view = b.dataset.v; enter(); }));
+[...$("motionSeg").children].forEach((b) => (b.onclick = () => { P.motion = b.dataset.m; enter(); }));
+[...$("couplingSeg").children].forEach((b) => (b.onclick = () => { P.kappa = +b.dataset.k; [...$("couplingSeg").children].forEach((c) => c.classList.toggle("on", c === b)); enter(); }));
+function buildPresets() {
+  const list = MOD === "fd" ? [["pole", "PROBE: POLE"], ["equator", "PROBE: EQUATOR"], ["mid", "PROBE: 45°"], ["gpb", "GP-B ORBIT"]] : MOD === "ps" ? [["in", "IN PHASE"], ["out", "OUT OF PHASE"], ["quarter", "QUARTER CYCLE"], ["close", "CLOSE PAIR"]] : [["like", "LIKE PAIR"], ["opp", "OPPOSITE PAIR"], ["trio", "TRIO"], ["leap", "LEAPFROG"]];
+  $("presets").innerHTML = list.map(([k, t]) => `<button class="act" data-p="${k}">${t}</button>`).join("");
+  [...$("presets").children].forEach((b) => (b.onclick = () => {
+    if (MOD === "ps") { psPreset(b.dataset.p); return; }
+    if (MOD === "fd") { fdPreset(b.dataset.p); return; }
+    P.preset = b.dataset.p; layout = PRESETS[b.dataset.p].map(([x, y, s]) => ({ x, y, s })); resetRun(); termHint();
+  }));
+}
+function setViewLabels(...L) { const kids = $("viewSeg").children; L.forEach((l, i) => { kids[i].dataset.v = l[0]; kids[i].textContent = l[1]; }); }
+$("bPlay").onclick = () => { playing = !playing; $("bPlay").textContent = playing ? "PAUSE" : "PLAY"; };
+$("bReset").onclick = () => { if (MOD === "ps") { PS.t = 0; chips(); return; } if (MOD === "fd") { FDS.t = 0; return; } resetRun(); termHint(); };
+$("bClear").onclick = () => { if (MOD === "ps") return; layout = []; resetRun(); termHint(); };
+addEventListener("keydown", (e) => {
+  if (e.target.tagName === "INPUT") return;
+  if (e.key === " ") { e.preventDefault(); $("bPlay").click(); }
+  else if (e.key === "r" || e.key === "R") $("bReset").click();
+  else if (e.key === "v" || e.key === "V") { const cyc = (v, L) => L[(L.indexOf(v) + 1) % L.length]; if (MOD === "ps") PS.view = cyc(PS.view, ["fluid", "elec", "grav"]); else if (MOD === "fd") FDS.view = cyc(FDS.view, ["fluid", "mag", "grav"]); else P.view = cyc(P.view, ["fluid", "mag", "grav"]); enter(); }
+});
+
+// ---------- mouse: add, drag, remove ----------
+function hit(px, py) {
+  for (let i = els.length - 1; i >= 0; i--) { const [x, y] = toPx(els[i].x, els[i].y); if (Math.hypot(px - x, py - y) < Math.max(P.a * S, 9) + 6) return { k: i }; }
+  const [qx, qy] = toPx(probe.x, probe.y); if (Math.hypot(px - qx, py - qy) < 20) return { k: "probe" };
+  return null;
+}
+function snapshotLayout() { layout = els.map((e) => ({ x: e.x, y: e.y, s: e.s })); }
+cv.addEventListener("pointerdown", (e) => { if (e.button !== 0) return; cv.setPointerCapture && cv.setPointerCapture(e.pointerId); downAt = [e.clientX, e.clientY]; drag = MOD === "ps" ? psHit(e.clientX, e.clientY) : MOD === "fd" ? fdHit(e.clientX, e.clientY) : hit(e.clientX, e.clientY); });
+function fdHit(px, py) { const [x, y] = fdToPx(FDS.probe.x, FDS.probe.y); return Math.hypot(px - x, py - y) < 20 ? { k: "fdprobe" } : null; }
+addEventListener("pointermove", (e) => {
+  if (!drag) return; const [x, y] = toCm(e.clientX, e.clientY);
+  if (MOD === "fd") { const [x2, y2] = fdToU(e.clientX, e.clientY); if (Math.hypot(x2, y2) > 1.15) { FDS.probe.x = x2; FDS.probe.y = y2; } chips(); return; }
+  if (MOD === "ps") { const o = PS.s[1 - drag.k]; if (Math.hypot(x - o.x, y - o.y) > 2.2 * PS.R0 + 0.3) { PS.s[drag.k].x = x; PS.s[drag.k].y = y; } return; }
+  if (drag.k === "probe") { probe.x = x; probe.y = y; } else { const el = els[drag.k]; el.x = x; el.y = y; el.vx = 0; el.vy = 0; el.trail = []; }
+});
+addEventListener("pointerup", (e) => {
+  if (!downAt) return;
+  if (MOD === "ps" || MOD === "fd") { drag = null; downAt = null; termHint(); chips(); return; }
+  const moved = Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 4;
+  if (drag && drag.k !== "probe" && (t === 0 || P.motion === "pinned")) snapshotLayout();
+  if (!drag && !moved && e.clientX < UW && !$("rail").classList.contains("open")) { const [x, y] = toCm(e.clientX, e.clientY); els.push({ x, y, s: P.place, m: 1, vx: 0, vy: 0, trail: [] }); snapshotLayout(); termHint(); }
+  drag = null; downAt = null; chips();
+});
+cv.addEventListener("contextmenu", (e) => { e.preventDefault(); if (MOD === "ps") return; const h = hit(e.clientX, e.clientY); if (h && h.k !== "probe") { els.splice(h.k, 1); snapshotLayout(); termHint(); chips(); } });
+
+// ================= Phase 0b · Pulsating Sources (Bjerknes) =================
+let MOD = "sf";
+const PS = { view: "fluid", Qa: 20, f: 2, R0: 1.0, dph: 0, q: 10, mg: 10, rate: 0.15, s: [{ x: -4, y: 0 }, { x: 4, y: 0 }], t: 0 };
+const psW = () => 2 * Math.PI * PS.f;
+const psPh = (i) => (i === 0 ? 0 : (PS.dph * Math.PI) / 180);
+const psD = () => Math.hypot(PS.s[1].x - PS.s[0].x, PS.s[1].y - PS.s[0].y);
+const psV0 = () => (4 / 3) * Math.PI * PS.R0 ** 3;                                   // cm^3
+const psVol = (i, t) => BJ.V(psV0(), PS.Qa, psW(), psPh(i), t);                         // cm^3
+function psStrengths() {    // the sources drawn now: Q_i(t) in cm^3/s (fluid) or q_i in nC (electric)
+  if (PS.view === "fluid") return [0, 1].map((i) => BJ.Q(PS.Qa, psW(), psPh(i), PS.t));
+  if (PS.view === "grav") return [PS.mg, PS.mg];
+  return [PS.q, PS.q * Math.cos((PS.dph * Math.PI) / 180)];
+}
+const psFgrav = () => GEM.newtonPoint(PS.mg, PS.mg, psD());
+// instantaneous force on sphere j at time t (N per sphere), + = away from the other
+function psFinst(j, t) { const i = 1 - j; return BJ.fInst(psVol(j, t) * 1e-6, BJ.Qdot(PS.Qa * 1e-6, psW(), psPh(i), t), psD() * 0.01); }
+// the sim's measurement: average the instantaneous force over the last full period (128-point midpoint rule)
+function psFavgSim(j) {
+  const T = 1 / PS.f; if (PS.t < T) return null;
+  let sum = 0; const n = 128; for (let k = 0; k < n; k++) sum += psFinst(j, PS.t - T + ((k + 0.5) * T) / n); return sum / n;
+}
+const psFavgTheory = () => BJ.fAvg(PS.Qa * 1e-6, PS.Qa * 1e-6, (PS.dph * Math.PI) / 180, psD() * 0.01);
+function psFcoul() { const q = psStrengths(); return BJ.coulomb(q[0] * 1e-9, q[1] * 1e-9, psD() * 0.01); }
+function psPreset(k) {
+  if (k === "in") PS.dph = 0; else if (k === "out") PS.dph = 180; else if (k === "quarter") PS.dph = 90;
+  PS.s = k === "close" ? [{ x: -2.25, y: 0 }, { x: 2.25, y: 0 }] : [{ x: -4, y: 0 }, { x: 4, y: 0 }];
+  PS.t = 0; buildControlsPS(); chips();
+}
+function psR(i) { return PS.view === "fluid" ? Math.cbrt((3 * Math.max(psVol(i, PS.t), 0.05)) / (4 * Math.PI)) : 0.45; }
+function psHit(px, py) { for (let i = 0; i < 2; i++) { const [x, y] = toPx(PS.s[i].x, PS.s[i].y); if (Math.hypot(px - x, py - y) < Math.max(psR(i) * S, 12) + 6) return { k: i }; } return null; }
+
+// lines: the in-plane Stokes stream function of two point sources on one axis, psi = sum (q_i / 4 pi) cos(theta_i).
+// Equal steps in psi = equal flux between lines, for the fluid flow and the electric field alike.
+function renderPS() {
+  const qs = psStrengths(), d = psD(), e = [(PS.s[1].x - PS.s[0].x) / d, (PS.s[1].y - PS.s[0].y) / d];
+  const ref = PS.view === "fluid" ? PS.Qa : PS.view === "grav" ? PS.mg : PS.q, rgb = PS.view === "fluid" ? COL.flow : PS.view === "grav" ? COL.grav : "125,214,255";
+  const psi = (x, y) => { let p = 0; for (let i = 0; i < 2; i++) { const dx = x - PS.s[i].x, dy = y - PS.s[i].y, r = Math.hypot(dx, dy) || 1e-9; p += (qs[i] / (4 * Math.PI)) * ((dx * e[0] + dy * e[1]) / r); } return p; };
+  if (ref > 0) {
+    const DL = ref / (32 * Math.PI), g = 6, nx = Math.ceil(W / g) + 1, ny = Math.ceil(H / g) + 1, v = new Float64Array(nx * ny);
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const [x, y] = toCm(i * g, j * g); v[j * nx + i] = psi(x, y); }
+    ctx.beginPath();
+    for (let j = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) {
+      const a0 = v[j * nx + i], a1 = v[j * nx + i + 1], a2 = v[(j + 1) * nx + i + 1], a3 = v[(j + 1) * nx + i], lo = Math.min(a0, a1, a2, a3), hi = Math.max(a0, a1, a2, a3);
+      if (hi - lo > 8 * DL) continue;   // a source sits in this cell
+      for (let k = Math.ceil(lo / DL - 0.5); (k + 0.5) * DL < hi; k++) {
+        const L = (k + 0.5) * DL, px = i * g, py = j * g, pts = [];
+        const ed = (va, vb, xa, ya, xb, yb) => { if ((va - L) * (vb - L) < 0) { const f = (L - va) / (vb - va); pts.push([xa + f * (xb - xa), ya + f * (yb - ya)]); } };
+        ed(a0, a1, px, py, px + g, py); ed(a1, a2, px + g, py, px + g, py + g); ed(a2, a3, px + g, py + g, px, py + g); ed(a3, a0, px, py + g, px, py);
+        for (let q = 0; q + 1 < pts.length; q += 2) { ctx.moveTo(pts[q][0], pts[q][1]); ctx.lineTo(pts[q + 1][0], pts[q + 1][1]); }
+      }
+    }
+    ctx.strokeStyle = `rgba(${rgb},0.42)`; ctx.lineWidth = 1.1; ctx.stroke();
+    // chevrons: u = sum Q r_hat / (4 pi r^2)  (E the same shape)
+    const unit = 1 / (4 * Math.PI * 16);
+    for (let py = 40; py < H; py += 62) for (let px = 40; px < UW - 10; px += 62) {
+      const [x, y] = toCm(px, py); let fx = 0, fy = 0;
+      for (let i = 0; i < 2; i++) { const dx = x - PS.s[i].x, dy = y - PS.s[i].y, r = Math.hypot(dx, dy); if (r < 0.6) { fx = fy = 0; break; } fx += (qs[i] * dx) / (4 * Math.PI * r ** 3); fy += (qs[i] * dy) / (4 * Math.PI * r ** 3); }
+      const m = Math.hypot(fx, fy); if (m < 1e-9) continue;
+      const al = clamp(0.12 + 0.35 * Math.log10(1 + (9 * m) / (ref * unit)), 0.1, 0.7), ux = fx / m, uy = -fy / m;
+      ctx.strokeStyle = `rgba(${rgb},${al})`; ctx.lineWidth = 1.4; ctx.beginPath();
+      ctx.moveTo(px - 5 * ux - 4 * uy, py - 5 * uy + 4 * ux); ctx.lineTo(px + 3 * ux, py + 3 * uy); ctx.lineTo(px - 5 * ux + 4 * uy, py - 5 * uy - 4 * ux); ctx.stroke();
+    }
+  }
+  // spheres / charges
+  for (let i = 0; i < 2; i++) {
+    const [x, y] = toPx(PS.s[i].x, PS.s[i].y);
+    if (PS.view === "fluid") {
+      const r = psR(i) * S, r0 = PS.R0 * S;
+      ctx.strokeStyle = "rgba(94,230,208,0.25)"; ctx.setLineDash([2, 3]); ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(x, y, r0, 0, 2 * Math.PI); ctx.stroke(); ctx.setLineDash([]);
+      const g = ctx.createRadialGradient(x - r * 0.35, y - r * 0.35, 1, x, y, r);
+      g.addColorStop(0, "rgba(220,255,250,0.95)"); g.addColorStop(0.5, "rgba(94,230,208,0.65)"); g.addColorStop(1, "rgba(30,90,90,0.75)");
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 2 * Math.PI); ctx.fill();
+    } else if (PS.view === "grav") {
+      const r = 0.45 * S + 6, g = ctx.createRadialGradient(x - r * 0.3, y - r * 0.3, 1, x, y, r); g.addColorStop(0, "#efe6ff"); g.addColorStop(1, "#4a3a78");
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 2 * Math.PI); ctx.fill();
+      ctx.fillStyle = "#140c26"; ctx.font = "700 12px Inter,sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("m", x, y + 1); ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+    } else {
+      const q = psStrengths()[i], r = 0.45 * S + 4, col = q > 1e-9 ? "#ff6b5b" : q < -1e-9 ? "#5aa9ff" : "#777";
+      const g = ctx.createRadialGradient(x - r * 0.3, y - r * 0.3, 1, x, y, r); g.addColorStop(0, "#fff"); g.addColorStop(0.35, col); g.addColorStop(1, "rgba(0,0,0,0.6)");
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 2 * Math.PI); ctx.fill();
+      ctx.fillStyle = "#0b0f16"; ctx.font = "700 15px Inter,sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(q > 1e-9 ? "+" : q < -1e-9 ? "−" : "0", x, y + 1); ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+    }
+    ctx.font = "600 11px 'Share Tech Mono',monospace"; ctx.fillStyle = COL.text; ctx.fillText(String(i + 1), x + Math.max(psR(i) * S, 12) + 4, y - Math.max(psR(i) * S, 12) - 2);
+  }
+  // forces (+ = away from the other sphere)
+  const dpx = d, fl = PS.view === "fluid";
+  const fref = fl ? Math.abs(BJ.fAvg(Math.max(PS.Qa, 1) * 1e-6, Math.max(PS.Qa, 1) * 1e-6, 0, 0.08)) : PS.view === "grav" ? Math.abs(GEM.newtonPoint(PS.mg, PS.mg, 8)) : Math.abs(BJ.coulomb(PS.q * 1e-9, PS.q * 1e-9, 0.08));
+  const len = (F) => clamp(46 * Math.sqrt(Math.abs(F) / fref), 0, 150) * Math.sign(F);
+  for (let j = 0; j < 2; j++) {
+    const o = PS.s[1 - j], me = PS.s[j], ux = (me.x - o.x) / dpx, uy = -(me.y - o.y) / dpx, [x, y] = toPx(me.x, me.y), off = Math.max(psR(j) * S, 12) + 3;
+    if (fl) {
+      const Fi = psFinst(j, PS.t), L = len(Fi); if (Math.abs(L) > 3) arrow(x + Math.sign(L) * off * ux - 9 * uy, y + Math.sign(L) * off * uy + 9 * ux, L * ux, L * uy, "rgba(70,224,138,0.45)", 1.6);
+      const Fa = psFavgSim(j); if (Fa !== null) { const La = len(Fa); if (Math.abs(La) > 3) arrow(x + Math.sign(La) * off * ux, y + Math.sign(La) * off * uy, La * ux, La * uy, COL.F, 3); }
+    } else { const L = len(PS.view === "grav" ? psFgrav() : psFcoul()); if (Math.abs(L) > 3) arrow(x + Math.sign(L) * off * ux, y + Math.sign(L) * off * uy, L * ux, L * uy, COL.F, 3); }
+  }
+  drawScale();
+}
+function chipsPS() {
+  const fl = PS.view === "fluid", d = psD(), out = [];
+  const uN = (F) => `${sig3(Math.abs(F) * 1e6)}\\,\\mu\\text{N}`, uNp = (F) => `${fmt(Math.abs(F) * 1e6)} µN`;
+  const word = (F) => (Math.abs(F) < 1e-12 ? "no net force" : F < 0 ? "pulled together" : "pushed apart");
+  if (fl) {
+    const Fa = psFavgSim(1), Ft = psFavgTheory();
+    out.push(chip(`Q_a = ${sig3(PS.Qa)}\\,\\text{cm}^3\\!/\\text{s}`, `Qa = ${fmt(PS.Qa)} cm³/s`, COL.vort));
+    out.push(chip(`d = ${sig3(d)}\\,\\text{cm}`, `d = ${fmt(d)} cm`, COL.text));
+    out.push(chip(`\\Delta\\varphi = ${Math.round(PS.dph)}^\\circ`, `Δφ = ${Math.round(PS.dph)}°`, COL.text));
+    out.push(Fa === null ? chip(`\\langle F\\rangle\\text{: one cycle\\dots}`, "⟨F⟩: one cycle…", COL.dim) : chip(`\\langle F\\rangle = ${uN(Fa)}`, `⟨F⟩ = ${uNp(Fa)}`, COL.F));
+    out.push(chip(`\\text{theory } ${uN(Ft)}`, `theory ${uNp(Ft)}`, COL.F));
+    out.push(chip(`\\text{${word(Fa === null ? Ft : Fa)}}`, word(Ft), COL.F));
+  } else if (PS.view === "grav") {
+    const F = psFgrav();
+    out.push(chip(`m_1 = ${sig3(PS.mg)}\\,\\text{kg}`, `m₁ = ${fmt(PS.mg)} kg`, `rgb(${COL.grav})`));
+    out.push(chip(`m_2 = ${sig3(PS.mg)}\\,\\text{kg}`, `m₂ = ${fmt(PS.mg)} kg`, `rgb(${COL.grav})`));
+    out.push(chip(`d = ${sig3(d)}\\,\\text{cm}`, `d = ${fmt(d)} cm`, COL.text));
+    out.push(chip(`F = ${uN(F)}`, `F = ${uNp(F)}`, COL.F));
+    out.push(chip(`\\text{pulled together}`, "pulled together", COL.F));
+    out.push(chip(`\\text{fluid twin: together}`, "fluid twin: together", COL.vort));
+  } else {
+    const q = psStrengths(), F = psFcoul(), Ff = psFavgTheory();
+    out.push(chip(`q_1 = ${sig3(q[0])}\\,\\text{nC}`, `q₁ = ${fmt(q[0])} nC`, "#ff8f87"));
+    out.push(chip(`q_2 = ${sig3(q[1])}\\,\\text{nC}`, `q₂ = ${fmt(q[1])} nC`, q[1] >= 0 ? "#ff8f87" : "#8fc3ff"));
+    out.push(chip(`d = ${sig3(d)}\\,\\text{cm}`, `d = ${fmt(d)} cm`, COL.text));
+    out.push(chip(`F = ${uN(F)}`, `F = ${uNp(F)}`, COL.F));
+    out.push(chip(`\\text{${word(F)}}`, word(F), COL.F));
+    out.push(chip(`\\text{fluid twin: ${Math.abs(Ff) < 1e-12 ? "none" : Ff < 0 ? "together" : "apart"}}`, "fluid twin", COL.vort));
+  }
+  $("chips").innerHTML = out.join("");
+}
+function termHintPS() {
+  const d = psD() * 0.01;
+  if (PS.view === "fluid") {
+    const amp = (BJ.rho * psV0() * 1e-6 * PS.Qa * 1e-6 * psW()) / (4 * Math.PI * d * d);
+    $("termHint").textContent = `Bjerknes: ⟨F⟩ = ${fmt(Math.abs(psFavgTheory()) * 1e6)} µN; the push swings ±${fmt(amp * 1e6)} µN each cycle`;
+  } else if (PS.view === "grav") $("termHint").textContent = `Newton: Gm₁m₂/d² = ${fmt(Math.abs(psFgrav()) * 1e6)} µN; masses come in one sign only`;
+  else $("termHint").textContent = `Coulomb: kq₁q₂/d² = ${fmt(Math.abs(psFcoul()) * 1e6)} µN; q₂ = q₁ cos Δφ matches the fluid pair`;
+}
+const OV_PS = {
+  grav: `<p>Two point masses. The lines are the <b>gravitoelectric field E<sub>g</sub></b>: the same lines as two like charges and as the in-phase breathing spheres at their peak.</p><p>Like masses <b>pull together</b>: the fluid's sign, not the charges'. In Mashhoon's convention E<sub>g</sub> points outward like a positive charge's field, and the force on a mass is −mE<sub>g</sub>: a mass is a <b>negative test charge</b> of its own field.</p><p class="md-note">Where it breaks: there is no negative mass. The out-of-phase spheres (which repel) and unlike charges (which attract) have no gravitational twin; the phase slider does nothing here.</p>`,
+  fluid: `<p>Two spheres breathe in and out in water. Each breath sends out flow <b>u = Q/4πr²</b>, the field shape of a point charge or a point mass. The lines are the flow at this instant; they reverse with every breath.</p><p>Each sphere's pressure pushes on its neighbour, back and forth every cycle (faint arrow), but the push does not average out (bold arrow, measured over the last cycle). <b>In phase they pull together; out of phase they push apart</b> (Bjerknes): the reverse of charges, and the same sign as masses.</p><p class="md-note">Set the pulse to zero and the force vanishes. The attraction exists only on the time average; gravity needs no rhythm.</p>`,
+  elec: `<p>Two point charges. The lines are <b>E</b>. At the moment both spheres peak together, the in-phase fluid pair draws these same lines.</p><p>But like charges <b>push apart</b> and unlike charges <b>pull together</b>: every arrow is the reverse of the breathing spheres. The second charge is set to q₁ cos Δφ, so the phase slider walks it from like (0°) through zero (90°) to unlike (180°).</p>`,
+};
+const EQS_PS = {
+  grav: [["Same field (Mashhoon 2003)", String.raw`\mathbf E_g = \frac{GM}{r^2}\,\hat{\mathbf r}\quad\leftrightarrow\quad \mathbf E = \frac{q}{4\pi\varepsilon_0 r^2}\,\hat{\mathbf r}`],
+    ["Gauss law", String.raw`\nabla\cdot\mathbf E_g = 4\pi G\rho`],
+    ["Force on a mass", String.raw`\mathbf F = -m\,\mathbf E_g\quad\Rightarrow\quad F = -\frac{Gm_1m_2}{d^2}\ \text{(together)}`],
+    ["Breathing spheres, same lines", String.raw`\langle F\rangle = -\frac{\rho\,Q_1 Q_2\cos\Delta\varphi}{8\pi d^2}\quad\text{(in phase: together)}`]],
+  fluid: [["Same field", String.raw`\mathbf u = \frac{Q}{4\pi r^2}\,\hat{\mathbf r}\quad\leftrightarrow\quad \mathbf E = \frac{q}{4\pi\varepsilon_0 r^2}\,\hat{\mathbf r}`],
+    ["Pressure from a breathing source", String.raw`p = \frac{\rho\,\dot Q}{4\pi r}`],
+    ["Push on the other sphere", String.raw`F = -V\,\frac{\partial p}{\partial r} = \frac{\rho\,V_2\,\dot Q_1}{4\pi d^2}`],
+    ["Time average (Bjerknes)", String.raw`\langle F\rangle = -\frac{\rho\,Q_1 Q_2\cos\Delta\varphi}{8\pi d^2}\quad\text{(in phase: together)}`]],
+  elec: [["Same field", String.raw`\mathbf E = \frac{q}{4\pi\varepsilon_0 r^2}\,\hat{\mathbf r}\quad\leftrightarrow\quad \mathbf u = \frac{Q}{4\pi r^2}\,\hat{\mathbf r}`],
+    ["Coulomb", String.raw`F = \frac{q_1 q_2}{4\pi\varepsilon_0 d^2}\quad\text{(like: apart)}`],
+    ["Breathing spheres, same lines", String.raw`\langle F\rangle = -\frac{\rho\,Q_1 Q_2\cos\Delta\varphi}{8\pi d^2}\quad\text{(in phase: together)}`],
+    ["Masses (Newton)", String.raw`F = -\frac{G m_1 m_2}{d^2}\quad\text{(like: together)}`]],
+};
+function keyPS() {
+  if (PS.view === "grav") { const row = (sw, txt) => `<div class="keyrow">${sw}<span>${txt}</span></div>`; return row(`<i style="border-color:rgb(${COL.grav})"></i>`, "gravitoelectric field lines (equal flux between lines)") + row(`<i class="dot" style="background:rgb(${COL.grav})"></i>`, "point mass") + row(`<i style="border-color:${COL.F}"></i>`, "Newtonian force"); }
+  const row = (sw, txt) => `<div class="keyrow">${sw}<span>${txt}</span></div>`, fl = PS.view === "fluid";
+  return row(`<i style="border-color:rgb(${fl ? COL.flow : "125,214,255"})"></i>`, fl ? "flow lines at this instant (equal flux between lines)" : "E-field lines (equal flux between lines)")
+    + (fl ? row(`<i class="dot" style="background:${COL.vort}"></i>`, "breathing sphere; dotted ring = its resting size")
+          : row(`<i class="dot" style="background:#ff6b5b"></i>`, "positive charge (blue = negative)"))
+    + (fl ? row(`<i style="border-color:rgba(70,224,138,.45)"></i>`, "the push right now (swings every cycle)") : "")
+    + row(`<i style="border-color:${COL.F}"></i>`, fl ? "force averaged over the last cycle" : "Coulomb force");
+}
+const SL_PS = {
+  dph: { lab: "phase Δφ", min: 0, max: 180, step: 5, u: "°" },
+  Qa: { lab: "pulse Qₐ", min: 0, max: 40, step: 1, u: "cm³/s" },
+  f: { lab: "frequency", min: 0.5, max: 5, step: 0.1, u: "Hz" },
+  R0: { lab: "sphere radius", min: 0.5, max: 1.5, step: 0.05, u: "cm" },
+  q: { lab: "charge q₁", min: 1, max: 30, step: 1, u: "nC" },
+  mg: { lab: "each mass", min: 1, max: 100, step: 1, u: "kg" },
+  rate: { lab: "time rate", min: 0.02, max: 1, step: 0.01, u: "×" },
+};
+function psSv(id) { return id === "rate" ? `${PS.rate.toFixed(2)}× real` : id === "dph" ? `${Math.round(PS.dph)}°` : `${fmt(PS[id])} ${SL_PS[id].u}`; }
+function buildControlsPS() {
+  const list = PS.view === "fluid" ? ["dph", "Qa", "f", "R0", "rate"] : PS.view === "grav" ? ["mg"] : ["q", "dph"];
+  $("sliders").innerHTML = list.map((id) => { const s = SL_PS[id]; return `<div class="slider-row"><span class="sl">${s.lab}</span><input type="range" id="s_${id}" min="${s.min}" max="${s.max}" step="${s.step}" value="${PS[id]}"><span class="sv" id="v_${id}">${psSv(id)}</span></div>`; }).join("");
+  list.forEach((id) => { $("s_" + id).oninput = (e) => { PS[id] = +e.target.value; $("v_" + id).textContent = psSv(id); termHint(); chips(); }; });
+  termHint();
+}
+function enterPS() {
+  setViewLabels(["fluid", "Fluid"], ["elec", "Electric"], ["grav", "Gravity"]); $("couplingLab").style.display = "none"; $("couplingSeg").style.display = "none";
+  [...$("viewSeg").children].forEach((b) => b.classList.toggle("on", b.dataset.v === PS.view));
+  $("motionLab").style.display = "none"; $("motionSeg").style.display = "none"; $("placeSeg").style.display = "none"; $("bClear").style.display = "none";
+  $("setupHint").innerHTML = "drag the spheres";
+  $("scopeLine").innerHTML = "Magnetism as a fluid &bull; Phase 0b";
+  $("modeLine").textContent = PS.view === "fluid" ? "Fluid · breathing spheres (Bjerknes)" : PS.view === "grav" ? "Gravity · point masses" : "Electric · point charges";
+  $("bandHead").textContent = "Spheres 1 & 2"; $("bandSub").textContent = PS.view === "fluid" ? "force on 2, averaged over a cycle" : "force on 2";
+  $("ovText").innerHTML = OV_PS[PS.view]; $("key").innerHTML = keyPS();
+  buildPresets(); buildControlsPS(); drawEqs(); chips();
+}
+window.sw = function (m) { MOD = m; document.querySelectorAll(".tab").forEach((b) => b.classList.toggle("on", b.id === "t-" + m)); enter(); };
+
+// ---------- Phase 0, gravity view: chips, text, equations, key ----------
+function sci(x) { if (!(Math.abs(x) > 0)) return "0"; const e = Math.floor(Math.log10(Math.abs(x))), m = x / Math.pow(10, e); return `${m.toFixed(2)}\\times10^{${e}}`; }
+function chipsGrav() {
+  const pi = pairInfo(), out = [], gyro = GEM.gyro(probe.x, probe.y, els, P.a, P.lamg, P.beta);
+  out.push(chip(`\\lambda = ${sig3(P.lamg)}\\,\\text{kg/m}`, `λ = ${fmt(P.lamg)} kg/m`, `rgb(${COL.grav})`));
+  out.push(chip(`v/c = ${sig3(P.beta)}`, `v/c = ${fmt(P.beta)}`, `rgb(${COL.grav})`));
+  if (pi && pi.ok) {
+    const pr = GEM.pair(P.lamg, P.beta, P.kappa, els[0].s, els[1].s, pi.d);
+    out.push(chip(`F_\\text{N}/L = ${sig3(Math.abs(pr.N) * 1e3)}\\,\\text{mN/m}`, `Newton ${fmt(Math.abs(pr.N) * 1e3)} mN/m`, COL.F));
+    out.push(chip(`F_\\text{GM}/L = ${sig3(Math.abs(pr.GM) * 1e3)}\\,\\text{mN/m}`, `GM ${fmt(Math.abs(pr.GM) * 1e3)} mN/m`, `rgb(${COL.grav})`));
+    out.push(chip(`\\text{GM part: ${els[0].s * els[1].s > 0 ? "apart" : "together"}}`, "GM part", `rgb(${COL.grav})`));
+  } else { out.push(chip(`n = ${els.length}`, `n = ${els.length}`, COL.text)); out.push(chip(`\\text{pair theory: n = 2}`, "pair theory: n = 2", COL.dim)); out.push(chip(`\\kappa = ${P.kappa}`, `κ = ${P.kappa}`, COL.dim)); }
+  out.push(P.kappa === 4 ? chip(`\\Omega_\\text{gyro} = ${sci(gyro)}\\,\\text{rad/s}`, `Ω gyro = ${fmt(gyro)} rad/s`, COL.probe) : chip(`\\text{gyroscope: GR only}`, "gyroscope: GR only", COL.dim));
+  $("chips").innerHTML = out.join("");
+}
+OV.grav_pinned = `<p>Long rods of mass moving along their length, out of (⊙) or into (⊗) the page. The lines are the <b>gravitomagnetic field B<sub>g</sub></b>: the same lines as the wires and the vortices.</p><p>The green arrow is the total force: almost all <b>Newtonian attraction</b>, because a moving mass can't be neutral the way a wire is. The violet arrow is the <b>gravitomagnetic part</b> alone, drawn magnified: parallel mass currents <b>repel</b>, like the held vortices and unlike the wires. Its size is <b>κ v²/c²</b> of the attraction: κ = 4 in GR (spin 2), 1 in Heaviside's Maxwell-style version.</p><p class="md-note">Where it breaks: push v toward c and the slow-motion formula says parallel light beams repel (1 − 4 = −3). Full GR says they don't interact at all (Tolman, Ehrenfest & Podolsky, 1931). Above v/c ≈ 0.2 treat the numbers as a sketch.</p><p class="md-note">The gyroscope precesses at Ω = B<sub>g</sub>/c (GR): it reads the field itself, not its curl. It is the paddle wheel of the other map, where A<sub>g</sub> is the velocity and B<sub>g</sub> its vorticity.</p>`;
+EQS.grav_pinned = [["Same field (GR, Mashhoon 2003)", String.raw`\mathbf B_g = \frac{4G\lambda v}{c\,r}\,\hat{\boldsymbol\theta}\quad\leftrightarrow\quad \mathbf B = \frac{\mu_0 I}{2\pi r}\,\hat{\boldsymbol\theta}`],
+  ["Force on a moving mass", String.raw`\mathbf F = -m\,\mathbf E_g - 2m\,\frac{\mathbf v}{c}\times\mathbf B_g`],
+  ["Two mass currents", String.raw`\frac{F}{L} = \frac{2G\lambda_1\lambda_2}{d}\Big(1 - \kappa\,\frac{v_1 v_2}{c^2}\Big)\ \text{together}`],
+  ["Coupling", String.raw`\kappa = 4\ \text{(GR, spin 2)},\qquad \kappa = 1\ \text{(Heaviside)}`],
+  ["Gyroscope (GR)", String.raw`\boldsymbol\Omega = \mathbf B_g / c`]];
+function keyGrav() {
+  const row = (sw, txt) => `<div class="keyrow">${sw}<span>${txt}</span></div>`;
+  return row(`<i style="border-color:rgb(${COL.grav})"></i>`, "gravitomagnetic field lines (same contours as ψ and A_z)")
+    + row(`<i class="sym" style="color:rgb(${COL.grav})">⊙</i>`, "rod of mass moving out of the page (⊗ = into)")
+    + row(`<i style="border-color:${COL.F}"></i>`, "total force per metre (Newton + gravitomagnetic)")
+    + row(`<i style="border-color:rgb(${COL.grav})"></i>`, "gravitomagnetic part alone, magnified to be visible")
+    + row(`<i class="sym" style="color:${COL.probe}">✣</i>`, "gyroscope: precession Ω = B_g/c (GR)");
+}
+
+// ================= Phase 5 step 4 · Frame Dragging =================
+const FDS = { view: "grav", w: 1, Q: 2, wm: 2000, alt: 642, dec: 16.84, t: 0, probe: { x: 0, y: 1.6 }, Rcm: 2 };
+const FD_GPB = { pred: 39.2, meas: 37.2, err: 7.2, geoPred: 6606.1, geoMeas: 6601.8, geoErr: 18.3 };
+let FDP = 40;   // pixels per body radius
+function fdLayout() { FDP = clamp(Math.min(UW - (W < 760 ? 20 : 80), H - 260) / 9, 22, 70); }
+const fdToPx = (x, y) => [OX + x * FDP, OY - y * FDP];
+const fdToU = (px, py) => [(px - OX) / FDP, (OY - py) / FDP];
+// Omega at a point, rad/s, in-plane vector, for the active view
+function fdOmega(x, y) {
+  const d = FDX.D(x, y);
+  if (FDS.view === "fluid") return [0.5 * FDS.w * d[0], 0.5 * FDS.w * d[1]];
+  if (FDS.view === "grav") { const k = FDX.ltScale(); return [k * d[0], k * d[1]]; }
+  const R = FDS.Rcm * 0.01, m = FDX.shellMoment(FDS.Q * 1e-6, R, FDS.wm), Bk = (1e-7 * m) / (R * R * R), L = FDX.e / (2 * FDX.me);
+  return [L * Bk * d[0], L * Bk * d[1]];
+}
+function fdB(x, y) { const R = FDS.Rcm * 0.01, m = FDX.shellMoment(FDS.Q * 1e-6, R, FDS.wm), d = FDX.D(x, y), k = (1e-7 * m) / (R * R * R); return Math.hypot(k * d[0], k * d[1]); }
+const fdRgb = () => (FDS.view === "fluid" ? COL.flow : FDS.view === "grav" ? COL.grav : COL.B);
+function renderFD() {
+  fdLayout();
+  const rgb = fdRgb(), rho = 1 + FDS.alt / 6378.137;
+  // azimuthal field (out of / into the page): u (fluid), A (magnetic), A_g = frame-dragging (gravity)
+  for (let py = 30; py < H; py += 34) for (let px = 20; px < UW - 10; px += 34) {
+    const [x, y] = fdToU(px, py), r = Math.hypot(x, y); if (r < 1.12) continue;
+    const v = FDX.uz(x, y), m = Math.min(Math.abs(v) / 0.35, 1); if (m < 0.03) continue;
+    ctx.globalAlpha = 0.15 + 0.5 * m; ctx.strokeStyle = `rgb(${rgb})`; ctx.fillStyle = `rgb(${rgb})`; ctx.lineWidth = 1.1;
+    const rr = 2 + 3.5 * m; ctx.beginPath(); ctx.arc(px, py, rr, 0, 2 * Math.PI); ctx.stroke();
+    if (v > 0) { ctx.beginPath(); ctx.arc(px, py, 1.2, 0, 2 * Math.PI); ctx.fill(); }
+    else { ctx.beginPath(); ctx.moveTo(px - rr * 0.6, py - rr * 0.6); ctx.lineTo(px + rr * 0.6, py + rr * 0.6); ctx.moveTo(px + rr * 0.6, py - rr * 0.6); ctx.lineTo(px - rr * 0.6, py + rr * 0.6); ctx.stroke(); }
+  }
+  ctx.globalAlpha = 1;
+  // dipole lines: r = sin^2(theta) / chi, equal flux between lines
+  ctx.strokeStyle = `rgba(${rgb},0.55)`; ctx.lineWidth = 1.2;
+  for (let k = 1; k <= 9; k++) {
+    const chi = k * 0.1;
+    for (const sx of [1, -1]) {
+      ctx.beginPath(); let on = false;
+      for (let i = 1; i < 400; i++) { const th = (Math.PI * i) / 400, r = (Math.sin(th) ** 2) / chi; if (r < 1) { on = false; continue; } const [px, py] = fdToPx(sx * r * Math.sin(th), r * Math.cos(th)); on ? ctx.lineTo(px, py) : ctx.moveTo(px, py); on = true; }
+      ctx.stroke();
+      // a chevron at the equator crossing (field points against the spin there)
+      const [ex, ey] = fdToPx((sx * 1) / chi, 0); ctx.beginPath(); ctx.moveTo(ex - 5, ey - 5); ctx.lineTo(ex, ey + 2); ctx.lineTo(ex + 5, ey - 5); ctx.stroke();
+    }
+  }
+  // the axis
+  ctx.setLineDash([4, 5]); ctx.strokeStyle = "rgba(232,232,232,0.25)"; ctx.beginPath(); const [ax0, ay0] = fdToPx(0, -4.2), [ax1, ay1] = fdToPx(0, 4.2); ctx.moveTo(ax0, ay0); ctx.lineTo(ax1, ay1); ctx.stroke(); ctx.setLineDash([]);
+  // the body
+  const [cx, cy] = fdToPx(0, 0), Rp = FDP;
+  const g = ctx.createRadialGradient(cx - Rp * 0.35, cy - Rp * 0.35, 2, cx, cy, Rp);
+  if (FDS.view === "grav") { g.addColorStop(0, "#9fd3ff"); g.addColorStop(0.6, "#2c6aa0"); g.addColorStop(1, "#0b2440"); }
+  else if (FDS.view === "fluid") { g.addColorStop(0, "#e6fffb"); g.addColorStop(0.6, "#3aa69a"); g.addColorStop(1, "#0d3a36"); }
+  else { g.addColorStop(0, "#ffe0c0"); g.addColorStop(0.6, "#c0703a"); g.addColorStop(1, "#40200c"); }
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, Rp, 0, 2 * Math.PI); ctx.fill();
+  // spin marker: a latitude band whose dots move (left = out of page, right = into: spin about +y)
+  const spin = FDS.t * 0.8;
+  for (let k = 0; k < 10; k++) { const ph = spin + (k * Math.PI) / 5, xx = Math.sin(ph); if (Math.cos(ph) < 0) continue; ctx.fillStyle = "rgba(255,255,255,0.55)"; ctx.beginPath(); ctx.arc(cx + xx * Rp * 0.92, cy, 2, 0, 2 * Math.PI); ctx.fill(); }
+  arrow(cx, cy + Rp * 0.2, 0, -Rp * 1.55, "rgba(232,232,232,0.8)", 2);
+  ctx.font = "600 11px 'Share Tech Mono',monospace"; ctx.fillStyle = COL.text; ctx.fillText(FDS.view === "grav" ? "J (Earth's spin)" : FDS.view === "fluid" ? "ω (sphere's spin)" : "ω (charged shell)", cx + 8, cy - Rp * 1.35);
+  // the polar orbit, a satellite riding it with its own Omega arrow (gravity view)
+  const om = (v) => { const L = clamp(26 * Math.cbrt(Math.hypot(v[0], v[1]) / fdOmegaRef()), 0, 90), m = Math.hypot(v[0], v[1]) || 1; return [(v[0] / m) * L, (-v[1] / m) * L]; };
+  if (FDS.view === "grav") {
+    ctx.strokeStyle = "rgba(232,232,232,0.35)"; ctx.setLineDash([2, 4]); ctx.beginPath(); ctx.arc(cx, cy, rho * FDP, 0, 2 * Math.PI); ctx.stroke(); ctx.setLineDash([]);
+    const th = FDS.t * 0.35, sxp = rho * Math.sin(th), syp = rho * Math.cos(th), [qx, qy] = fdToPx(sxp, syp);
+    ctx.fillStyle = "#f4fbff"; ctx.fillRect(qx - 4, qy - 3, 8, 6); const a = om(fdOmega(sxp, syp)); arrow(qx, qy, a[0], a[1], COL.probe, 2);
+    const avg = FDX.orbitAvg(rho, 360), k = FDX.ltScale(); const b = om([k * avg[0], k * avg[1]]); arrow(cx + rho * FDP + 26, cy, b[0], b[1], COL.F, 3);
+    ctx.fillStyle = COL.F; ctx.fillText("orbit average", cx + rho * FDP + 34, cy + 4);
+  }
+  // the probe: gyroscope / paddle wheel / Larmor spinner
+  const [px, py] = fdToPx(FDS.probe.x, FDS.probe.y), a = om(fdOmega(FDS.probe.x, FDS.probe.y));
+  ctx.strokeStyle = COL.probe; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.arc(px, py, 11, 0, 2 * Math.PI); ctx.stroke();
+  arrow(px, py, a[0], a[1], COL.probe, 2.4);
+  ctx.fillStyle = "rgba(201,167,255,0.85)"; ctx.font = "10px 'Share Tech Mono',monospace";
+  const lab = FDS.view === "grav" ? "gyroscope" : FDS.view === "fluid" ? "paddle wheel" : "spinning charge"; ctx.fillText(lab, FDS.probe.x < 0 ? px - 14 - ctx.measureText(lab).width : px + 14, py + 22);
+}
+function fdOmegaRef() { const d = 0.5 / Math.pow(2, 3); const o = fdOmega(2, 0); return Math.hypot(o[0], o[1]) || d; }
+function fdSci(x, u) { return chip(`${sci(x)}\\,\\text{${u}}`, `${x.toExponential(2)} ${u}`, COL.probe); }
+function chipsFD() {
+  const out = [], P0 = FDS.probe, r = Math.hypot(P0.x, P0.y), o = fdOmega(P0.x, P0.y), O = Math.hypot(o[0], o[1]);
+  if (FDS.view === "grav") {
+    const avg = FDX.ltOrbit(FDS.alt) * FDX.MASYR, simAvg = Math.hypot(...FDX.orbitAvg(1 + FDS.alt / 6378.137, 360)) * FDX.ltScale() * FDX.MASYR, proj = simAvg * Math.cos((FDS.dec * Math.PI) / 180);
+    out.push(chip(`\\Omega_\\text{gyro} = ${sig3(O * FDX.MASYR)}\\,\\text{mas/yr}`, `Ω = ${fmt(O * FDX.MASYR)} mas/yr`, COL.probe));
+    out.push(chip(`r = ${sig3(r)}\\,R_\\oplus`, `r = ${fmt(r)} R⊕`, COL.text));
+    out.push(chip(`\\langle\\Omega\\rangle = ${sig3(simAvg)}\\,\\text{mas/yr}`, `⟨Ω⟩ = ${fmt(simAvg)} mas/yr`, COL.F));
+    out.push(chip(`\\text{theory } ${sig3(avg)}\\,\\text{mas/yr}`, `theory ${fmt(avg)} mas/yr`, COL.F));
+    out.push(chip(`\\text{GP-B: }${sig3(proj)}\\,\\text{mas/yr}`, `GP-B axis ${fmt(proj)} mas/yr`, `rgb(${COL.grav})`));
+    out.push(chip(`\\text{measured } ${FD_GPB.meas}\\pm${FD_GPB.err}`, `measured ${FD_GPB.meas} ± ${FD_GPB.err}`, "#9be7b0"));
+  } else if (FDS.view === "fluid") {
+    const u = Math.abs(FDX.uz(P0.x, P0.y)) * FDS.w * FDS.Rcm;
+    out.push(chip(`\\omega = ${sig3(FDS.w)}\\,\\text{rad/s}`, `ω = ${fmt(FDS.w)} rad/s`, COL.vort));
+    out.push(chip(`r = ${sig3(r)}\\,R`, `r = ${fmt(r)} R`, COL.text));
+    out.push(chip(`|u| = ${sig3(u)}\\,\\text{cm/s}`, `|u| = ${fmt(u)} cm/s`, COL.v));
+    out.push(chip(`\\Omega_\\text{p} = ${sig3(O)}\\,\\text{rad/s}`, `½|curl u| = ${fmt(O)} rad/s`, COL.probe));
+    out.push(chip(`\\text{dipole = gyroscope's}`, "dipole = gyroscope's", `rgb(${COL.grav})`));
+    out.push(chip(`\\text{ideal fluid: no drag}`, "ideal fluid: no drag", COL.dim));
+  } else {
+    const m = FDX.shellMoment(FDS.Q * 1e-6, FDS.Rcm * 0.01, FDS.wm);
+    out.push(chip(`m = ${sci(m)}\\,\\text{A}\\,\\text{m}^2`, `m = ${m.toExponential(2)} A·m²`, COL.wire));
+    out.push(chip(`r = ${sig3(r)}\\,R`, `r = ${fmt(r)} R`, COL.text));
+    out.push(chip(`B = ${sci(fdB(P0.x, P0.y))}\\,\\text{T}`, `B = ${fdB(P0.x, P0.y).toExponential(2)} T`, COL.wire));
+    out.push(chip(`\\Omega_\\text{L} = ${sig3(O)}\\,\\text{rad/s}`, `Ω_L = ${fmt(O)} rad/s`, COL.probe));
+    out.push(chip(`\\text{same dipole shape}`, "same dipole shape", `rgb(${COL.grav})`));
+    out.push(chip(`\\Omega_\\text{L} = \\tfrac{e}{2m_e}B`, "Ω_L = eB/2m_e", COL.dim));
+  }
+  $("chips").innerHTML = out.join("");
+}
+function termHintFD() {
+  if (FDS.view === "grav") $("termHint").textContent = `Geodetic precession at ${FDS.alt} km (not part of GEM, shown for scale): ${fmt(FDX.geodetic(FDS.alt) * FDX.MASYR)} mas/yr; GP-B measured ${FD_GPB.geoMeas} ± ${FD_GPB.geoErr}, predicted ${FD_GPB.geoPred}.`;
+  else if (FDS.view === "fluid") $("termHint").textContent = `Sphere radius ${FDS.Rcm} cm. The rotlet is the steady Stokes flow: its shape doesn't depend on the viscosity, but it needs some.`;
+  else $("termHint").textContent = `Charged shell, radius ${FDS.Rcm} cm: m = QR²ω/3. A classical charged spinner precesses at eB/2mₑ.`;
+}
+const OV_FD = {
+  grav: `<p>Earth, cut through its spin axis. The circles marked ⊙/⊗ are <b>A<sub>g</sub></b>, the rate at which space near Earth is dragged around with it: out of the page on one side, into it on the other. The lines are <b>B<sub>g</sub> = ∇×A<sub>g</sub></b>, a dipole.</p><p>A gyroscope precesses at <b>Ω = B<sub>g</sub>/c</b> (Mashhoon 1.24). Watch the satellite: over the poles Ω points with Earth's spin, over the equator against it, half as strongly. In a polar orbit the average is <b>GJ/2c²a³</b> along J. Gravity Probe B's gyroscopes pointed at the guide star IM Pegasi (declination 16.8°, so 73.2° from J), and the drift they could see was Ω cos 16.8° = <b>39.2 mas/yr</b>, and measured <b>37.2 ± 7.2</b>.</p>`,
+  fluid: `<p>A sphere spinning in a viscous fluid (honey, say), cut through its axis. The fluid near it is dragged around: the ⊙/⊗ circles are the flow <b>u = R³ ω×r / r³</b>, the same form as Earth's A<sub>g</sub>. The lines are the flow's <b>vorticity</b>, ∇×u: the same dipole as B<sub>g</sub>.</p><p>A paddle wheel turns at <b>½∇×u</b>, exactly as a gyroscope precesses at B<sub>g</sub>/c. This is the other map: <b>A as the velocity, B as the vorticity</b>, and the gyroscope is the paddle wheel.</p><p class="md-note">Where it breaks: in an ideal fluid a spinning sphere drags nothing at all. This flow (a rotlet) needs viscosity; empty space needs none.</p>`,
+  mag: `<p>A spinning charged shell is a magnetic dipole, m = QR²ω/3. The ⊙/⊗ circles are its <b>A</b>, the lines its <b>B = ∇×A</b>: the same dipole again.</p><p>A spinning charge in that field precesses (Larmor) at <b>Ω = eB/2m<sub>e</sub></b>: the magnetic twin of the gyroscope. Mashhoon's gravitomagnetic charge q<sub>B</sub> = −2m plays the role of e here, which is why the gyroscope reads B<sub>g</sub>/c with no extra ½.</p>`,
+};
+const EQS_FD = {
+  grav: [["Dragging and its curl (Mashhoon 1.5)", String.raw`\mathbf A_g = \frac{G}{c}\,\frac{\mathbf J\times\mathbf r}{r^3},\qquad \mathbf B_g = \nabla\times\mathbf A_g`],
+    ["Gyroscope (Mashhoon 1.24)", String.raw`\boldsymbol\Omega = \frac{\mathbf B_g}{c} = \frac{G}{c^2r^3}\big[3(\mathbf J\cdot\hat{\mathbf r})\hat{\mathbf r} - \mathbf J\big]`],
+    ["Polar-orbit average", String.raw`\langle\boldsymbol\Omega\rangle = \frac{G\mathbf J}{2c^2a^3}`],
+    ["Gravity Probe B (2011)", String.raw`39.2\ \text{predicted},\quad 37.2\pm7.2\ \text{mas/yr measured}`]],
+  fluid: [["The dragged fluid (Stokes rotlet)", String.raw`\mathbf u = \frac{R^3\,\boldsymbol\omega\times\mathbf r}{r^3}\quad\leftrightarrow\quad \mathbf A_g = \frac{G}{c}\frac{\mathbf J\times\mathbf r}{r^3}`],
+    ["Its vorticity: a dipole", String.raw`\nabla\times\mathbf u = \frac{R^3}{r^3}\big[3(\boldsymbol\omega\cdot\hat{\mathbf r})\hat{\mathbf r}-\boldsymbol\omega\big]`],
+    ["Paddle wheel ↔ gyroscope", String.raw`\boldsymbol\Omega_\text{p} = \tfrac12\nabla\times\mathbf u\quad\leftrightarrow\quad \boldsymbol\Omega = \mathbf B_g/c`]],
+  mag: [["A spinning charged shell", String.raw`\mathbf m = \tfrac13 QR^2\boldsymbol\omega,\qquad \mathbf A = \frac{\mu_0}{4\pi}\frac{\mathbf m\times\mathbf r}{r^3}`],
+    ["Its field: the same dipole", String.raw`\mathbf B = \frac{\mu_0}{4\pi r^3}\big[3(\mathbf m\cdot\hat{\mathbf r})\hat{\mathbf r}-\mathbf m\big]`],
+    ["Larmor precession", String.raw`\boldsymbol\Omega_\text{L} = \frac{e}{2m_e}\,\mathbf B`]],
+};
+function keyFD() {
+  const row = (sw, txt) => `<div class="keyrow">${sw}<span>${txt}</span></div>`, rgb = fdRgb(), v = FDS.view;
+  return row(`<i class="sym" style="color:rgb(${rgb})">⊙</i>`, v === "grav" ? "A_g: space dragged out of (⊙) / into (⊗) the page" : v === "fluid" ? "flow out of (⊙) / into (⊗) the page" : "A out of / into the page")
+    + row(`<i style="border-color:rgb(${rgb})"></i>`, v === "grav" ? "B_g lines (dipole)" : v === "fluid" ? "vorticity lines (dipole)" : "B lines (dipole)")
+    + row(`<i style="border-color:${COL.probe}"></i>`, v === "grav" ? "gyroscope precession Ω (drag the probe)" : v === "fluid" ? "paddle-wheel rate ½∇×u (drag it)" : "Larmor precession (drag it)")
+    + (v === "grav" ? row(`<i style="border-color:${COL.F}"></i>`, "polar-orbit average of Ω") : "");
+}
+const SL_FD = {
+  alt: { lab: "orbit altitude", min: 200, max: 5000, step: 10, u: "km" },
+  w: { lab: "sphere spin ω", min: 0.2, max: 5, step: 0.1, u: "rad/s" },
+  Q: { lab: "charge Q", min: 0.1, max: 10, step: 0.1, u: "µC" },
+  wm: { lab: "spin ω", min: 100, max: 5000, step: 100, u: "rad/s" },
+};
+function fdSv(id) { return `${fmt(FDS[id])} ${SL_FD[id].u}`; }
+function buildControlsFD() {
+  const list = FDS.view === "grav" ? ["alt"] : FDS.view === "fluid" ? ["w"] : ["Q", "wm"];
+  $("sliders").innerHTML = list.map((id) => { const s = SL_FD[id]; return `<div class="slider-row"><span class="sl">${s.lab}</span><input type="range" id="s_${id}" min="${s.min}" max="${s.max}" step="${s.step}" value="${FDS[id]}"><span class="sv" id="v_${id}">${fdSv(id)}</span></div>`; }).join("");
+  list.forEach((id) => { $("s_" + id).oninput = (e) => { FDS[id] = +e.target.value; $("v_" + id).textContent = fdSv(id); termHint(); chips(); }; });
+  termHint();
+}
+function fdPreset(k) {
+  if (k === "pole") FDS.probe = { x: 0, y: 1.6 }; else if (k === "equator") FDS.probe = { x: 1.6, y: 0 }; else if (k === "mid") FDS.probe = { x: 1.13, y: 1.13 };
+  else if (k === "gpb") { FDS.alt = 642; const q = (1 + 642 / 6378.137) / Math.SQRT2; FDS.probe = { x: -q, y: q }; buildControlsFD(); }
+  chips();
+}
+function enterFD() {
+  setViewLabels(["fluid", "Fluid"], ["mag", "Magnetic"], ["grav", "Gravity"]);
+  [...$("viewSeg").children].forEach((b) => b.classList.toggle("on", b.dataset.v === FDS.view));
+  ["motionLab", "motionSeg", "placeSeg", "couplingLab", "couplingSeg", "bClear"].forEach((id) => ($(id).style.display = "none"));
+  $("setupHint").innerHTML = "drag the probe";
+  $("scopeLine").innerHTML = "Magnetism as a fluid &bull; Phase 5";
+  $("modeLine").textContent = FDS.view === "grav" ? "Gravity · Earth drags space (Lense–Thirring)" : FDS.view === "fluid" ? "Fluid · a sphere spinning in honey" : "Magnetic · a spinning charged shell";
+  $("bandHead").textContent = FDS.view === "grav" ? "Gyroscope & Gravity Probe B" : "Probe"; $("bandSub").textContent = "";
+  $("ovText").innerHTML = OV_FD[FDS.view]; $("key").innerHTML = keyFD();
+  buildPresets(); buildControlsFD(); drawEqs(); chips();
+}
+
+// ---------- time ----------
+function advance(dtw) {
+  if (MOD === "ps") { PS.t += dtw * PS.rate; return; }
+  if (MOD === "fd") { FDS.t += dtw; return; }
+  const tot = dtw * P.rate, n = Math.max(1, Math.ceil(tot / (1 / 240))), h = tot / n, hold = drag && drag.k !== "probe" ? drag.k : -1;
+  for (let k = 0; k < n; k++) {
+    if (P.motion === "free") {
+      if (P.view === "fluid") FX.stepFluid(els, P.a, P.G0, h, hold);
+      else { FX.stepMag(els, P.a, P.I0, P.lam / 1000, h, hold); if (FX.mergeTouching(els, P.a)) termHint(); }
+    }
+    t += h;
+  }
+  if (P.view === "fluid") advectDye(tot);
+  probe.ang += probeRate() * (P.view === "fluid" ? 1 : 1e-1) * tot;
+  if (P.motion === "free") for (const e of els) { const q = e.trail, l = q[q.length - 1]; if (!l || Math.hypot(l[0] - e.x, l[1] - e.y) > 0.08) { q.push([e.x, e.y]); if (q.length > 600) q.shift(); } }
+}
+function render() {
+  measure();
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, W, H);
+  if (MOD === "ps") { renderPS(); return; }
+  if (MOD === "fd") { renderFD(); return; }
+  if (P.view === "fluid") drawDye();
+  drawLines();
+  drawTrails();
+  els.forEach(drawElement);
+  drawArrows(); drawProbe(); drawScale();
+}
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (playing) advance(dt);
+  render();
+  chipClock -= dt; if (chipClock <= 0) { chips(); chipClock = 0.12; }
+  requestAnimationFrame(frame);
+}
+addEventListener("resize", () => { resize(); seedDye(); });
+resize(); enter(); requestAnimationFrame(() => { resize(); seedDye(); });
+window.__ffl = { FX, BJ, GEM, FDX, FDS, fdOmega, fdPreset: (k) => fdPreset(k), setFD: (o) => { Object.assign(FDS, o); enter(); }, PS, psFavgSim, psFinst, psFavgTheory, psFcoul, sw: (m) => sw(m), psPreset: (k) => psPreset(k), setPS: (o) => { Object.assign(PS, o); enter(); }, psRunTo: (T) => { PS.t = T; render(); chips(); }, FXP: P, P, els: () => els, set: (o) => { Object.assign(P, o); enter(); }, preset: (p) => $("presets").querySelector(`[data-p="${p}"]`).click(), runTo: (T) => { while (t < T - 1e-9) advance(Math.min(1 / 60, (T - t) / P.rate)); render(); chips(); }, pause: (q) => { playing = !q; $("bPlay").textContent = playing ? "PAUSE" : "PLAY"; }, probe };
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
